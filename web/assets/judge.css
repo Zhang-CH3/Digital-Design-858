@@ -1,0 +1,61 @@
+.builder .qp-buttons{gap:7px}
+.builder button[data-judge=check],.builder button[data-action=pickjudge]{background:#5b4bce;color:#fff;border-color:#5b4bce}
+.builder button[data-judge=check]:hover,.builder button[data-action=pickjudge]:hover{background:#4939b6}
+.builder .jg{font-size:13px;line-height:1.65;color:#454e70;min-width:0;overflow-wrap:anywhere}
+.jg-line,.jg-summary,.jg-bar,.jg-edit label,.jg-map,.jg-result,.jg-diff{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.jg-line{margin-top:7px}
+.jg-line>b{font-size:12px;background:#e2f4f1;color:#106c68;padding:1px 7px;border-radius:6px;font-weight:600}
+.jg-line code,.jg-out code{font:600 13px/1.6 Consolas,monospace;color:#353964;background:transparent;letter-spacing:.025em;white-space:normal;overflow-wrap:anywhere}
+.jg-line em{font-style:normal;color:#9c5918}
+.jg-arrow{color:#8c8ca2}
+.builder .jg button{font-size:13px;padding:4px 9px;min-height:28px;gap:4px;border:1px solid #d5d8ef;background:white;color:#4e43b4}
+.builder .jg button:hover,.builder .jg button[aria-pressed=true]{border-color:#8275e7;background:#f3f2ff}
+.builder .jg [data-judge=info]{padding:1px 3px;border:0;background:transparent}
+.jg-info,.jg-ports,.jg-out{background:white;border:1px solid #e1e3f2;border-radius:10px;margin-top:9px;padding:11px 14px}
+.jg-info strong{font-weight:550;color:#323354}
+.jg-bar>span{font-size:12px;flex:1;min-width:160px}
+.jg-map{margin:10px 0;max-height:158px;overflow:auto;padding:2px;position:relative}
+.builder .jg-map button{padding:3px 8px;gap:7px;color:#363967}
+.builder .jg-map button strong{font-family:Consolas,monospace}
+.jg-map span{font-size:12px;color:#555d79}
+.jg-map button.empty span{color:#b05020}
+.jg-edit{border-top:1px solid #e8eaf5;padding-top:10px}
+.jg-edit small{font-size:12px;color:#60688b}
+.builder .jg-edit select{font-size:13px;width:clamp(165px,25vw,290px);max-width:100%}
+.jg-out.pass{background:#ebfaf5;border-color:#b8e7d8;color:#126854}
+.jg-out.pending{color:#4c42ab}
+.jg-out.wrong,.jg-out.warning{background:#fff6ee;border-color:#f3d6b4;color:#894016}
+.jg-out.wrong .jg-result{color:#a73829}
+.jg-result span{font-size:13px}
+.jg-diff{justify-content:space-between;margin:4px 0 0 25px}
+.jg-diff>div{min-width:0}
+.jg-diff strong{font-weight:500}
+.jg-diff b{color:#9b281e;font-size:15px}
+.jg-out details{margin:5px 0 0 25px;font-size:12px}
+.jg-out summary{cursor:pointer;width:fit-content;font-size:13px}
+.jg-scroll{overflow:auto;max-height:228px;margin:8px 0;background:white;border-radius:7px}
+.jg-scroll table{border-collapse:collapse;width:100%;text-align:center;font-variant-numeric:tabular-nums}
+.jg-scroll td,.jg-scroll th{padding:4px 8px;text-align:center;border:0;border-bottom:1px solid #f3e6dd}
+.jg-scroll tr:last-child td{background:#fce4d8;color:#902d24;font-weight:700}
+.builder .jg [data-judge=replay]{border-color:#edcda7;color:#914810}
+.jg-label{font:600 12px Consolas,monospace;pointer-events:none;fill:#583cb8;text-anchor:start;paint-order:stroke;stroke:white;stroke-width:4px;stroke-linejoin:round}
+@media(max-width:720px){
+ .builder .jg,.builder .jg button,.jg-line code,.jg-out code,.jg-result span{font-size:12px}
+ .jg-info,.jg-out,.jg-ports{padding:9px 10px}
+ .jg-line,.jg-bar,.jg-map,.jg-diff,.jg-summary{gap:5px}
+ .jg-diff,.jg-out details{margin-left:0}
+ .jg-bar>span{flex-basis:100%}
+ .jg-edit label{max-width:100%}
+ .jg-result span{flex-basis:100%}
+}
+.builder button[data-judge=check]:hover:not(:disabled),.builder button[data-action=pickjudge]:hover:not(:disabled),.builder .qp-buttons button[aria-expanded=true]:hover:not(:disabled){color:white;background:#4939b6}
+.builder .cb-board .jg-label{font:600 13px Consolas,monospace;fill:#5e40ba}
+.builder .cb-board>g:has(.cb-selected[data-link]) .cb-wire:not(.cb-selected) .cb-main{stroke:#997eef;stroke-width:3.6}
+.builder .cb-board:has(.cb-selected[data-link])>g:not(:has(.cb-selected[data-link])) .cb-main{opacity:.38}
+.builder .jg .jg-line [data-judge=pins]{padding:1px 3px;border:0;background:transparent}
+.jg-pins{border:1px solid #dfe2f1;background:white;border-radius:10px;margin:8px 0 0;padding:11px 13px}
+.jg-pins small{font-size:12px;color:#616982}
+.builder .jg-pins select{font-size:13px;min-width:0;max-width:100%}
+.jg-routes{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.builder .jg-routes button{font:500 13px/1.55 Consolas,"Microsoft YaHei",monospace;color:#3a4059}
+.jg-routes b{color:#5344b9}.jg-routes i{font-style:normal;color:#8b8fa9;margin:0 4px}

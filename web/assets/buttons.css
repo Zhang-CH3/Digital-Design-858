@@ -1,0 +1,103 @@
+/* 操作按钮和页签允许均衡折行。目录项、项目名、题目列表仍按原来的方式对齐。 */
+#main .tabs > a,
+.btn, .switch button, .hints button, .playbar button, .labconfig button,
+.lx-tabs button, .lx-chip > div > a,
+.builder :is(.cb-btn,.cb-action,.cb-cat button,.cb-palette button,.qp-buttons > :is(a,button),.jg-line button,.jg-bar button,.tree-kind button),
+.builder .cb-handbook :is(.hb-section,.hb-presets,.hb-actions,.hb-foot) button {
+  text-align:center;
+  text-wrap-style:balance;
+  justify-content:center;
+}
+#main .tabs, .lx-tabs, .lx-grid .lx-chip > div,
+.builder .qp-buttons,
+.builder .cb-handbook :is(.hb-presets,.hb-actions,.hb-foot) {
+  align-items:stretch;
+}
+.hints button, .lx-tabs button, .lx-chip > div > a,
+.builder .qp-buttons > :is(button,a),
+.builder .cb-handbook :is(.hb-section,.hb-presets,.hb-actions,.hb-foot) button {
+  max-width:100%;
+  white-space:normal;
+  text-wrap:balance;
+  overflow-wrap:anywhere;
+  line-height:1.4;
+}
+.btn svg,.builder .cb-handbook button svg {flex:none}
+
+/* 基础演示的六个入口在窄屏按三列排布，字号不再随屏宽缩到 11px。 */
+@media(max-width:660px) {
+  #main .tabs.labtabs {gap:6px;align-items:stretch}
+  #main .tabs.labtabs > a {
+    min-width:0;
+    min-height:40px;
+    padding:7px 6px;
+    font-size:13px;
+    line-height:1.35;
+    text-wrap:balance;
+  }
+  .lx-tabs button {min-height:38px;padding:6px 7px}
+  .lx-chip > div > a {padding:6px 10px}
+}
+@media(max-width:359px) {
+  #main .tabs.labtabs > a {font-size:12.5px;padding-inline:5px}
+}
+@media(min-width:348px) and (max-width:396px) {
+  #main .tabs.labtabs {grid-template-columns:1.05fr 1.2fr 1fr}
+  #main .tabs.labtabs > a {padding-inline:5px}
+}
+@media(max-width:319px) {
+  .builder .cb-right .cb-btn svg {display:none}
+  .qcount .btn {padding-inline:6px}
+  .stage .footlab.row {left:8px;right:8px;gap:3px}
+  .stage .footlab.row a {text-align:center;justify-content:center;text-wrap:balance}
+  .stage .footlab.row a svg {display:none}
+  #main .tabs.labtabs,.lx-filter .lx-tabs {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@supports not (text-wrap:balance) {
+  @media(max-width:401px) {
+    #main .tabs.labtabs {grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+}
+
+/* 试验台和手册的操作区按同行最高的按钮对齐，留出触控间隔。 */
+@media(max-width:900px),(any-pointer:coarse) {
+  .builder .qp-buttons > :is(button,a),.builder .cb-cat button {min-height:32px}
+  .builder .jg .jg-line button {padding-inline:6px}
+  .builder .jg .jg-line [data-judge=pins] {padding:3px 6px}
+  .builder .cb-handbook .hb-presets button {padding:6px 10px}
+}
+@media(max-width:700px) {
+  .builder .cb-projects {align-items:stretch}
+  .builder .cb-projects .cb-btn {
+    min-height:34px;
+    height:auto;
+    padding-block:4px;
+    white-space:normal;
+    text-wrap:balance;
+  }
+}
+@media(max-width:670px) {
+  /* 时序栏首行是时钟和四种触发器，次行是三种芯片和反馈函数。 */
+  .builder .cb-palette:has([data-add="74X194"]) {
+    grid-template-columns:repeat(20,minmax(0,1fr));
+  }
+  .builder .cb-palette:has([data-add="74X194"]) > button {grid-column:span 4}
+  .builder .cb-palette:has([data-add="74X194"]) > :is(.cb-widepart,[data-add=lut4]) {grid-column:span 5}
+  .builder .cb-palette button,
+  .builder .cb-palette .cb-widepart {
+    height:auto;
+    min-height:50px;
+    padding:3px 2px;
+  }
+  .builder .cb-palette .cb-widepart span:not(.cb-partid) {
+    padding-inline:2px;
+    text-align:center;
+    text-wrap:balance;
+    line-height:1.24;
+    overflow:visible;
+  }
+}
+@media(max-width:319px) {
+  .builder .cb-palette:not(:has(.cb-widepart)) {grid-template-columns:repeat(4,minmax(0,1fr))}
+  .builder .cb-palette:has(.cb-widepart:first-child) {grid-template-columns:repeat(3,minmax(0,1fr))}
+}

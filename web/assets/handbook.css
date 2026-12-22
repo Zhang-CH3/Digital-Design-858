@@ -1,0 +1,140 @@
+/* 元件手册 */
+.builder dialog.cb-handbook {
+  width:1050px;max-width:95vw;max-height:94dvh;padding:0;margin:auto;
+  font:inherit;color:var(--b-ink);border:0;border-radius:18px;overflow:hidden;
+  box-shadow:0 22px 75px #20205335;background:#fff;
+}
+.builder dialog.cb-handbook[open]{display:flex;flex-direction:column}
+.builder .cb-handbook :is(button,select) {
+  border:1px solid #dcddec;border-radius:8px;background:#fff;
+  font-size:13px;line-height:1.35;min-height:32px;padding:5px 10px;
+}
+.builder .cb-handbook select {text-overflow:ellipsis}
+.builder .cb-handbook .hb-primary{color:#fff;background:var(--b-violet);border-color:var(--b-violet);font-weight:600}
+.builder .cb-handbook .hb-primary:hover:not(:disabled){background:#4d42c4;color:#fff}
+.builder .cb-handbook :is(.hb-bar,.hb-foot,.hb-bar strong,.hb-foot>span,.hb-head,.hb-section,.hb-config,.hb-actions,.hb-presets,.hb-tip h4,.hb-head a) {
+ display:flex;align-items:center;gap:8px;
+}
+.builder .cb-handbook :is(.hb-bar,.hb-foot) {padding:13px 24px;flex:none;gap:12px}
+.builder .cb-handbook .hb-bar {border-bottom:1px solid var(--b-hair)}
+.builder .cb-handbook .hb-bar strong {font-size:16px;white-space:nowrap}
+.builder .cb-handbook .hb-bar strong svg {color:var(--b-violet)}
+.builder .cb-handbook .hb-picker {max-width:62%;font-size:14px;padding:6px 11px;min-height:36px;background:#f8f8fd}
+.builder .cb-handbook .hb-close {margin-left:auto;width:34px;padding:0;border:0;color:var(--b-muted)}
+.builder .cb-handbook .hb-foot{border-top:1px solid var(--b-hair);justify-content:flex-end}
+.builder .cb-handbook .hb-foot>span {font-size:13px;color:var(--b-muted);margin-right:auto}
+.builder .cb-handbook .hb-foot button {font-size:14px;padding:9px 16px}
+.builder .cb-handbook .hb-scroll {padding:18px 24px 24px}
+/* 只有浮层需要独立滚动，元件应用页的正文随页面滚动。 */
+.builder dialog.cb-handbook .hb-scroll {min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.builder .cb-handbook :is(h2,h3,h4,p,dl,dt,dd) {margin:0;letter-spacing:normal;text-align:left}
+.builder .cb-handbook .hb-head{justify-content:space-between}
+.builder .cb-handbook h2 {font-size:21px;line-height:1.45}
+.builder .cb-handbook :is(h3,h4) {font-size:15px;line-height:1.5;font-weight:650}
+.builder .cb-handbook .hb-model {color:var(--b-violet);font-weight:750;margin-right:.25em}
+.builder .cb-handbook .hb-head a {white-space:nowrap;color:var(--b-violet);gap:2px;font-size:13px;text-decoration:none}
+.builder .cb-handbook .hb-head a:hover {text-decoration:underline}
+.builder .cb-handbook p {color:#515972;font-size:14px;line-height:1.7}
+.builder .cb-handbook .hb-about{margin:5px 0 16px}
+.builder .cb-handbook .hb-cols{display:grid;grid-template-columns:1.06fr 1fr;gap:24px}
+.builder .cb-handbook :is(.hb-test,.hb-manual){min-width:0}
+.builder .cb-handbook .hb-panel {padding:14px 16px;border-radius:14px;border:1px solid #e1e2f0;background:radial-gradient(#e7e8f5 .8px,transparent .9px) 0 0/12px 12px,#f8f9ff}
+.builder .cb-handbook .hb-section {margin-bottom:8px;justify-content:space-between}
+.builder .cb-handbook small {font-size:12px;color:var(--b-muted)}
+.builder .cb-handbook .hb-config {margin-top:12px;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--b-muted)}
+.builder .cb-handbook .hb-config select {margin-left:3px;padding:4px;color:var(--b-ink);min-height:30px}
+.builder .cb-handbook .hb-actions {margin:10px 0 12px;padding-bottom:12px;border-bottom:1px solid var(--b-hair)}
+.builder .cb-handbook [data-hb="reset"] {margin-left:auto}
+.builder .cb-handbook .hb-summary {margin-top:11px;background:#ebeafe;color:#433ca1;border-radius:8px;padding:8px 12px;font-size:14px;font-weight:550;line-height:1.55}
+.builder .cb-handbook .hb-bad {background:#fff1e6;color:var(--b-warn)}
+.builder .cb-handbook .hb-reading {font-size:13px;color:#176e64;margin:7px 2px 0}
+.builder .cb-handbook .hb-applied {margin-top:18px}
+.builder .cb-handbook .hb-presets {margin:8px 0;flex-wrap:wrap;gap:6px}
+.builder .cb-handbook .hb-presets button {min-height:30px;padding:4px 9px}
+.builder .cb-handbook .hb-presets [aria-pressed=true] {color:var(--b-violet);border-color:#c3bdfc;background:var(--b-light);font-weight:600}
+.builder .cb-handbook .hb-extra {font-size:13px;color:var(--b-violet);margin-top:5px}
+.builder .cb-handbook dl {margin-top:8px;border:1px solid var(--b-hair);border-radius:12px;overflow:hidden}
+.builder .cb-handbook dl div {display:grid;grid-template-columns:29% 1fr}
+.builder .cb-handbook dl div+div {border-top:1px solid var(--b-hair)}
+.builder .cb-handbook :is(dt,dd) {padding:9px 12px;overflow-wrap:anywhere}
+.builder .cb-handbook dt {background:#f7f8fc;font-weight:600}
+.builder .cb-handbook dd {color:#515972}
+.builder .cb-handbook .hb-tip {margin-top:15px;padding:13px 15px;border-radius:12px;background:#fff8ea}
+.builder .cb-handbook .hb-tip h4 {font-size:14px;margin-bottom:4px;color:#99581d;gap:5px}
+.builder .cb-handbook .hb-tip p {color:#725436;font-size:13px}
+@media(max-width:900px){
+ .builder .cb-handbook :is(.hb-bar,.hb-foot,.hb-scroll){padding-left:16px;padding-right:16px}
+ .builder .cb-handbook .hb-cols{gap:16px}
+ .builder .cb-handbook .hb-panel{padding:12px}
+ .builder .cb-handbook .hb-actions button{padding:5px 7px}
+}
+@media(max-width:760px){
+ .builder .cb-handbook .hb-cols{grid-template-columns:minmax(0,1fr);gap:20px}
+ .builder .cb-handbook :is(.hb-bar,.hb-foot){gap:8px;padding:10px 13px}
+ .builder .cb-handbook .hb-head{align-items:flex-start}
+ .builder .cb-handbook .hb-head a{margin-top:3px}
+ .builder .cb-handbook h2 {font-size:18px}
+ .builder .cb-handbook .hb-foot>span {display:none}
+ .builder .cb-handbook .hb-foot button {flex:1;padding:9px 6px}
+ .builder .cb-handbook .hb-bar strong {font-size:14px}
+ .builder .cb-handbook .hb-picker{font-size:13px;padding:6px;flex:1}
+ .builder .cb-handbook .hb-close {flex:none}
+ .builder .cb-handbook :is(dt,dd) {padding:8px 9px}
+}
+@media(max-width:460px){
+ .builder .cb-handbook .hb-bar strong svg{display:none}
+ .builder .cb-handbook .hb-scroll{padding:14px 12px}
+ .builder .cb-handbook .hb-panel{padding:10px}
+ .builder .cb-handbook .hb-config{gap:8px}
+ .builder .cb-handbook .hb-actions {gap:5px;flex-wrap:wrap}
+ .builder .cb-handbook .hb-actions button {padding:5px 6px;gap:3px}
+ .builder .cb-handbook .hb-section small{font-size:11px}
+ .builder .cb-handbook .hb-section h3{font-size:14px}
+}
+@media(max-width:360px){
+ .builder .cb-handbook .hb-count{order:4;width:100%}
+ .builder .cb-handbook .hb-section {flex-wrap:wrap;gap:3px}
+}
+
+.builder .cb-handbook .hb-drawing{display:block;width:100%;max-width:408px;margin:0 auto 8px;height:auto;user-select:none;font:600 15px Consolas,"Courier New",monospace;fill:#2f395b}
+.builder .cb-handbook .hb-chiptext{font:700 17px Consolas,monospace;fill:#4337b7}
+.builder .cb-handbook .hb-body{stroke:#3d4570;stroke-width:1.7;fill:white}
+.builder .cb-handbook .hb-triangle{fill:none;stroke:#3d4570;stroke-width:1.7}
+.builder .cb-handbook .hb-separator{stroke:#bac0d8;stroke-width:1}
+.builder .cb-handbook .hb-number{font-size:12px;fill:#616989;font-weight:400}
+.builder .cb-handbook .hb-kind{font-size:15px;fill:#666e94}
+.builder .cb-handbook .hb-leg{fill:#dbdfec;stroke:#667198}
+.builder .cb-handbook .hb-neg{text-decoration:overline}
+.builder .cb-handbook .hb-lead{stroke:#7c85a5;stroke-width:1.8}
+.builder .cb-handbook .hb-bit{stroke:#aeb6d0;fill:#f2f5ff}
+.builder .cb-handbook .hb-signal{fill:#445279}
+.builder .cb-handbook .hb-contact[data-level="1"] .hb-lead{stroke:#008272;stroke-width:2.2}
+.builder .cb-handbook .hb-contact[data-level="1"] .hb-leg{fill:#91dace;stroke:#008272}
+.builder .cb-handbook .hb-contact[data-level="1"] .hb-bit{fill:#008373;stroke:#008373}
+.builder .cb-handbook .hb-contact[data-level="1"] .hb-signal{fill:#fff}
+.builder .cb-handbook .hb-contact[data-level="?"] .hb-bit{fill:#ffebcc;stroke:#e9ae63}
+.builder .cb-handbook [data-hbin]{cursor:pointer;outline:none}
+.builder .cb-handbook [data-hbin]:is(:hover,:focus-visible) .hb-bit{stroke:#6557f8;stroke-width:2.5}
+.builder .cb-handbook [data-hbin][aria-disabled="true"]{cursor:help}
+.builder .cb-handbook [data-hbin][aria-disabled="true"] .hb-bit{stroke:#6958d9;stroke-width:2;stroke-dasharray:4 2}
+.builder .cb-handbook [data-hb="view"]{padding:4px 9px;font-size:12px;min-height:28px;color:var(--b-violet)}
+.builder .cb-handbook .hb-key{display:block;line-height:1.65}
+.builder .cb-handbook .hb-actions{border:none;margin-bottom:0;padding-bottom:0}
+
+
+@media(max-width:760px){
+ .builder .cb-handbook .hb-manual{display:contents}
+ .builder .cb-handbook .hb-details{order:3;min-width:0}
+ .builder .cb-handbook .hb-applied{margin-top:0;min-width:0}
+}
+
+
+/* 保持拍号居中，位数增长时不挤动播放和复位键。 */
+.builder .cb-handbook .hb-actions{flex-wrap:wrap}
+.builder .cb-handbook .hb-count{
+  display:flex;align-items:center;justify-content:center;flex:1 0 7em;
+  font-variant-numeric:tabular-nums;text-align:center;white-space:nowrap;
+}
+@container(max-width:350px){
+  .builder .cb-handbook .hb-count{order:4;flex-basis:100%}
+}

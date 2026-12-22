@@ -1,0 +1,61 @@
+/* Windows 专用。空白处沿用系统拖动与双击还原行为。 */
+.desktop858 #header{
+ --controls:132px;--cap-height:48px;--menu:52px;
+ -webkit-app-region:drag;user-select:none;padding-inline:var(--menu) calc(var(--controls) + 10px)
+}
+.desktop858 #header .bar{width:100%;max-width:1240px}
+.desktop858 #header :is(a,button,input,.tools,.window-actions){-webkit-app-region:no-drag}
+.desktop858 #header .window-menu,.desktop858 .window-actions{position:absolute;top:0;display:flex;height:var(--cap-height);align-items:center;justify-content:center}
+.desktop858 #header .window-menu{left:9px;top:calc((var(--cap-height) - 34px)/2);border-radius:8px;height:34px;width:34px;color:#555f7e}
+.desktop858 #header .window-menu:hover{background:#f0eeff;color:var(--accent)}
+.desktop858 .window-actions{right:0;width:var(--controls);color:#343d59}
+.desktop858 .window-actions button{flex:1;height:100%;color:inherit;position:relative;transition:background-color .12s,color .12s}
+.desktop858 .window-actions button:focus-visible{outline-offset:-3px}
+.desktop858 .window-actions button:hover{background:#eceef6;color:#252a40}
+.desktop858 .window-actions [data-window="close"]:hover{background:#c42b38;color:#fff}
+.desktop858 .window-actions svg{opacity:1}
+@media(min-width:1050px) and (min-height:471px){
+ .desktop858 #header{--cap-height:73px}
+ .desktop858 .window-actions button{height:42px;margin-bottom:auto;border-radius:0 0 7px 7px}
+ .desktop858 .window-actions button svg{transform:translateY(1px)}
+}
+@media(min-width:1050px) and (max-width:1430px){
+ .desktop858 #header .bar{column-gap:clamp(20px,2.6vw,35px)}
+ .desktop858 #header nav{gap:clamp(15px,1.54vw,24px)}
+ .desktop858 #header .quick{width:195px}
+ .desktop858 #header .tools{gap:8px}
+}
+@media(max-width:1249px){
+ .desktop858 #header .quick{width:37px;justify-content:center;padding:0}
+ .desktop858 #header .quick :is(kbd,span){display:none}
+}
+@media(max-width:1049px){
+ .desktop858 #header{padding-inline:0;--cap-height:52px}
+ .desktop858 #header .bar{min-height:0;column-gap:0}
+ .desktop858 #header .brand{margin-left:var(--menu);height:var(--cap-height);font-size:18px}
+ .desktop858 #header .brand img{width:32px;height:32px}
+ .desktop858 #header .tools{margin-right:calc(var(--controls) + 10px);height:var(--cap-height)}
+ .desktop858 #header nav{order:3;width:100%;flex:0 0 100%;min-height:0;height:auto;justify-content:space-between;padding-inline:14px}
+ .desktop858 #header nav a{min-height:37px}
+}
+@media(max-width:530px){
+ .desktop858 #header{--controls:114px;--menu:46px}
+ .desktop858 #header nav{gap:3px}
+}
+@media(max-width:410px){
+ .desktop858 #header{--controls:96px;--menu:36px}
+ .desktop858 #header .window-menu{left:1px}
+ .desktop858 #header .brand{font-size:16px;gap:4px}
+ .desktop858 #header .brand img{width:24px;height:24px}
+ .desktop858 #header .tools{gap:1px;margin-right:var(--controls)}
+ .desktop858 #header .tools :is(.icon,.quick){width:29px}
+ .desktop858 #header nav{padding-inline:6px}
+}
+@media(max-width:314px){.desktop858 #header .brand img{display:none}}
+@media(max-height:470px){
+ .desktop858 #header{--cap-height:40px}
+ .desktop858 #header nav a{min-height:32px}
+}
+.desktop858 #header.document-window{padding-inline:52px 138px;display:flex;align-items:center;gap:9px;height:44px;--cap-height:44px;color:#30354d}
+.desktop858 #header.document-window strong{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:14px;font-weight:600}
+@media(prefers-reduced-motion:reduce){.desktop858 .window-actions svg,.desktop858 .window-actions button{transition:none}}

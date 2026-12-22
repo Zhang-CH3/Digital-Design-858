@@ -1,0 +1,9 @@
+/* 只给可编辑画布加外侧留白。滚轮默认滚动页面，按 Ctrl 时由画布定点缩放。 */
+.builder .cb-viewport.cb-navigate{
+  overflow:hidden;touch-action:none;overscroll-behavior:auto;
+  -webkit-touch-callout:none;user-select:none;-webkit-user-select:none
+}
+.builder .cb-world{position:absolute;inset:0 auto auto 0}
+.builder .cb-world>.cb-board{position:absolute;margin:0;touch-action:none}
+.builder .cb-navigate.cb-panning{cursor:grab}
+.builder .cb-navigate.cb-moving,.builder .cb-navigate.cb-moving *{cursor:grabbing}

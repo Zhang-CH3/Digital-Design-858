@@ -1,0 +1,47 @@
+# 本地环境和中间产物
+.env
+.env.*
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+node_modules/
+__pycache__/
+*.py[cod]
+*.log
+dist/
+build/
+work/
+outputs/
+Release-*/
+
+# 签名材料和本地配置
+signing/
+*.jks
+*.p12
+*.pfx
+*.keystore
+*.pem
+*.key
+pass.txt
+local.properties
+key.properties
+
+# 发行包单独放在 GitHub Releases
+*.apk
+*.aab
+*.idsig
+*.exe
+*.zip
+*.7z
+
+# 本地学习资料和商业字体
+*.pdf
+/web/assets/pages/
+/web/assets/problems/
+/web/assets/narrow/
+/web/assets/papers/
+**/HYWenHei*
+**/HYWenhei*
+**/汉仪*
+

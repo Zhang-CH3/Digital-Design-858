@@ -1,0 +1,328 @@
+/* 连续阅读区随页面滚动。图、表等需要保留原始宽度的内容独立平移。 */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+.wrap{min-width:0}
+#header .bar{height:auto;min-height:73px;flex-wrap:wrap;row-gap:0}
+#header nav{min-height:73px;height:auto;flex-wrap:wrap;row-gap:0;overflow:visible}
+#header nav a{min-height:42px}
+#main .heading,#main .heading .actions,.sectiontitle,.facts,footer .row{flex-wrap:wrap}
+.heading>div,.sectiontitle>*{min-width:0}
+#main h1,.guide-index a,.guide .article,.qrow,.jump,.progress a{overflow-wrap:anywhere}
+.chapter h3{white-space:normal;overflow-wrap:anywhere;text-wrap:balance}
+.chapter .counts{flex-wrap:wrap;row-gap:4px}
+.chapterid{display:block}
+.chapter h3,.chapterid,.counts{position:relative}
+.chapter .art{pointer-events:none}
+#main .tabs{flex-wrap:wrap;row-gap:2px;overflow:visible}
+#main .tabs a{white-space:normal;overflow-wrap:anywhere;max-width:100%}
+.sidelist,.overflow,.stage .drawing,.viewport{scrollbar-width:thin}
+.qrow .qtitle,.qrow .qgroup{overflow:visible;white-space:normal;overflow-wrap:anywhere}
+.qrow .qextras{max-width:46%;min-width:0}
+.qrow .qextras small{white-space:nowrap}
+.qrow .qgroup{min-width:0}
+.qrow .tag{white-space:normal;overflow-wrap:anywhere}
+#results .qextras{max-width:33%}
+#results .qrow{gap:12px}
+#results .jump{overflow-wrap:anywhere}
+#results .jump svg:last-child{flex:none}
+#modal.searchbox[open]{
+ display:flex;flex-direction:column;overflow:auto;overscroll-behavior:contain;
+ margin:clamp(10px,8vh,90px) auto auto;
+ max-height:82vh;max-height:calc(100dvh - clamp(10px,8dvh,90px) - 16px);
+ margin-top:clamp(10px,8dvh,90px)
+}
+.searchbox .searchhead{flex:none}
+.searchbox #results{min-height:0;max-height:65vh;max-height:66dvh;overflow:auto;overscroll-behavior:contain}
+#modal.searchbox .field{min-width:0}
+#modal.searchbox input{width:100%;min-width:0}
+#modal.searchbox .empty{padding:20px 0}
+#toast{max-width:calc(100vw - 24px);width:max-content;overflow-wrap:anywhere;bottom:calc(18px + env(safe-area-inset-bottom,0px))}
+.map-tools{display:none}
+.mapbox{touch-action:pan-x pan-y pinch-zoom}
+.drag-scrolling,.drag-scrolling *{cursor:grabbing!important;user-select:none!important;-webkit-user-select:none!important}
+@media(max-width:1013px){
+ .map-tools{display:flex;align-items:center;justify-content:center;gap:14px;color:#5d6482;font-size:13px;padding:6px 0 10px}
+ .map-tools button{width:35px;height:32px;border:1px solid #d4d6ea;border-radius:9px;background:white;color:var(--accent)}
+}
+@media(max-width:790px){
+ #header .bar,#header nav{min-height:0}
+ #header nav{width:100%;height:auto}
+ #header nav a{min-height:42px}
+ #main .tabs{column-gap:18px}
+ #main .tabs a{padding:9px 2px 8px}
+ .qrow .qextras{max-width:none}
+}
+@media(max-width:600px){
+ #main .tabs{column-gap:14px;row-gap:6px}
+ #main .tabs a{font-size:13px;padding:6px 0;gap:5px}
+ #results .qrow{gap:8px}
+ .qrow .qextras,#results .qextras{max-width:100%}
+ .qrow .tag{max-width:100%}
+ .chapterid{padding-right:32px}
+ .chapter .art{top:23px;width:31px}
+ .chapter .counts{column-gap:4px}
+ .chapter h3{text-wrap:pretty}
+ .chapter .counts i{flex:none}
+ .progress a{gap:4px;min-width:0}
+ footer .row .row{gap:8px 14px}
+ .map-tools{font-size:12px}
+}
+@media(max-width:359px){
+ #header nav a{min-height:35px}
+ .chapter .art{display:none}
+ .chapterid{padding-right:0}
+ #main .tabs{column-gap:10px}
+ .progress{padding:13px;column-gap:8px}
+ .sectiontitle.row{gap:8px}
+ #toast{font-size:12px}
+}
+@media(max-width:315px){
+ .cards{grid-template-columns:minmax(0,1fr)}
+ .chapter .art{display:block;right:15px;top:50%;width:46px}
+ .chapter h3,.chapterid{padding-right:55px}
+ .guide-index{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .progress{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .searchbox .field{padding:0 4px}
+}
+@media(max-height:510px){
+ #modal.searchbox[open]{margin:6px auto auto;max-height:calc(100vh - 12px);max-height:calc(100dvh - 12px)}
+ .searchbox .searchhead{padding:5px 10px}
+ .searchbox #results{max-height:none;padding-bottom:12px}
+ #results h4{margin:8px 0}
+ #toast{bottom:6px;padding:5px 12px}
+}
+.mindmap>svg{display:block}
+.mindmap .root{white-space:normal;line-height:1.4;overflow-wrap:anywhere;padding-inline:11px}
+@media(max-width:420px){
+ #main .tabs:has(a[href^="#record/"]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ #main .tabs a[href^="#record/"]{justify-content:center}
+}
+@media(max-width:900px),(any-pointer:coarse){
+ #modal.searchbox .field input{font-size:16px}
+}
+@media(min-width:601px) and (max-width:920px){
+ #main .qlist:not(.smalllist) .qrow .qgroup{display:inline;max-width:140px}
+ #main .qrow .qextras{max-width:42%}
+}
+@media(max-width:600px){
+ #main .qlist:not(.smalllist) .qrow:has(.qgroup){display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:6px 10px}
+ #main .qlist:not(.smalllist) .qrow:has(.qgroup) .tag{justify-self:start}
+ #main .qlist:not(.smalllist) .qrow:has(.qgroup) .qextras{display:contents}
+ #main .qlist:not(.smalllist) .qrow:has(.qgroup) .qtitle{grid-area:2/1/3/-1}
+ #main .qlist:not(.smalllist) .qrow .qgroup{display:block;grid-area:3/1/4/-1;font-size:12px;max-width:none;color:#6a738f}
+ #main .qlist:not(.smalllist) .qrow:has(.qgroup) .qextras svg:last-child{grid-area:1/4}
+}
+
+/* 章节、速查、题库和题图阅读 */
+.studygrid .self summary,.studygrid .practice summary,.question .sheet summary{min-height:40px}
+/* 使 KaTeX 的绝对定位 MathML 随宽表与算式一起局部滚动。 */
+.study-example .sv-scroll,.study-example .sv-result{position:relative}
+#main>.crumb>a{min-height:36px}
+.studygrid .sidefoot a,.studygrid .sectiontitle .more,.formulas section>.row a,.qgrid .meta a,.qgrid .info a{min-height:32px}
+.qgrid .meta{flex-wrap:wrap;row-gap:4px}
+.qgrid .meta .more,.papers .paper .more{white-space:nowrap}
+.qgrid .meta .more,.papers .paper .more{flex-shrink:0}
+.papers .paper .more{min-height:44px}
+.qgrid .info .other{align-items:baseline}
+.qgrid .info .other b{flex-shrink:0}
+.question .below,.studygrid .below{row-gap:10px}
+.question .below>.row,.studygrid .below>.row{flex-wrap:wrap}
+.studygrid .eq,.formulas .eq{
+ background:
+ linear-gradient(to right,#f6f6fe 40%,transparent) left center/25px 100% no-repeat local,
+ linear-gradient(to left,#f6f6fe 40%,transparent) right center/25px 100% no-repeat local,
+ linear-gradient(to right,#6851c11f,transparent) left center/10px 100% no-repeat scroll,
+ linear-gradient(to left,#6851c11f,transparent) right center/10px 100% no-repeat scroll,#f6f6fe;
+}
+@media(min-width:921px) and (max-height:590px){
+ .studygrid .syllabus{position:static}
+}
+@media(max-width:790px){
+ #main>.filters .field input{font-size:16px}
+ .question .answerbar #choice button{min-width:42px;min-height:42px}
+ .studygrid .sidefoot a,.studygrid .sectiontitle .more,.formulas section>.row a,.qgrid .info a{min-height:38px}
+ .question .below>.row,.studygrid .below>.row{gap:8px}
+ .qgrid .meta{gap:4px 8px}
+}
+@media(max-width:600px){
+ #main>.filters #pick{flex:1 1 0%;width:0;max-width:100%;min-width:0;height:42px}
+ #main>.filters .btn,#main>.filters .field{height:42px}
+ .papers .paper{display:grid;grid-template-columns:40px minmax(0,1fr) max-content;gap:8px;font-size:14px;line-height:1.5}
+ .papers .paper .row{margin-left:0;gap:12px}
+ .papers .paper .more{gap:3px;font-size:14px}
+ .question .meta .more{font-size:13px}
+ .question>.row:first-child{column-gap:5px}
+ .question #choice:empty{display:none}
+}
+@media(max-width:388px){
+ .studygrid .article,.formulas section,.qgrid .question{padding-inline:12px}
+ .papers .paper{grid-template-columns:40px minmax(0,1fr);gap:0 8px;padding:11px 0 2px}
+ .papers .paper .row{grid-column:2;gap:26px}
+}
+@media(max-width:359px){
+ #main>.filters [data-do=random]{padding-inline:8px}
+ #main>.filters [data-do=random] svg{display:none}
+}
+/* 保留关闭栏，只有图文视口随图片滚动。 */
+.zoom[open]{display:flex;flex-direction:column;overflow:hidden;max-height:94vh;max-height:94dvh}
+.zoom>.row{flex:none}
+.zoom .viewport{width:100%;min-height:0;max-height:none;overscroll-behavior:contain}
+.zoom .viewport picture{display:block}
+.zoom .viewport img{height:auto}
+.zoom .viewport img.zoom-plus{width:150%;max-width:none;cursor:zoom-in}
+.zoom .viewport img.actual{width:max-content;min-width:100%}
+.zoom .zoom-sizes{display:flex;gap:4px}
+.zoom .zoom-sizes button{min-height:38px;padding:0 12px;border-radius:8px;font-weight:550}
+.zoom .zoom-sizes [aria-pressed=true]{color:var(--accent);background:var(--soft)}
+@media(max-width:600px),(max-height:480px){
+ .zoom[open]{max-width:97vw;max-height:97vh;max-height:97dvh;border-radius:12px}
+ .zoom>.row{padding:6px 10px 6px 14px;font-size:13px;gap:7px}
+ .zoom .viewport{padding:6px 10px 15px}
+}
+@media(min-width:511px) and (max-width:660px){
+ .zoom .viewport img.zoom-plus{width:115%}
+}
+
+/* 触控画布和窄屏判题。 */
+.builder .cb-btn.cb-touch-pan{display:none}
+.lx-player .builder .cb-btn.cb-touch-pan,.builder.lx-player .cb-btn.cb-touch-pan{display:none}
+.builder .cb-viewport.cb-panning .cb-board{pointer-events:none}
+.builder .cb-viewport.cb-panning .cb-board *{pointer-events:none}
+.builder .cb-viewport.cb-panning{touch-action:pan-x pan-y pinch-zoom}
+.builder .cb-projects,.builder .cb-nodeinfo,.builder .cb-title,.builder .cb-leg button,.builder .cb-lut,.builder .cb-info>span{min-width:0;max-width:100%}
+.builder .cb-plot>svg{touch-action:pan-y pinch-zoom}
+.builder .cb-viewport{max-height:clamp(175px,62dvh,570px)}
+.builder .cb-report{overscroll-behavior-y:auto}
+.builder .tree-box .tree-body button{white-space:normal}
+.builder .jg-scroll table{white-space:nowrap}
+.builder .jg-routes button{white-space:normal;overflow-wrap:anywhere;max-width:100%;text-align:left}
+.builder .jg-routes button b{flex:none}
+.builder .cb-scopefoot input{min-width:0}
+@media(any-pointer:coarse){
+ .builder .cb-btn.cb-touch-pan{display:inline-flex;min-width:48px}
+ .builder .cb-btn.cb-touch-pan[aria-pressed="true"]{color:white;background:#6253db;border-color:#6253db}
+ .builder .cb-wire,.builder .cb-board{touch-action:pan-x pan-y pinch-zoom}
+ .builder .cb-port .cb-touch{r:14px}
+ .builder .cb-bit .cb-val{stroke:transparent;stroke-width:5;pointer-events:all}
+ .builder .cb-zoom .cb-action{height:32px;min-width:32px}
+ .builder .cb-clockbar .cb-btn,.builder .cb-scope .cb-btn,.builder .cb-right .cb-btn,.builder .jg button,.builder .tree-head button{min-height:32px}
+ .builder .cb-btn,.builder .cb-action,.builder .cb-cat button,.builder .cb-project,.builder .jg button{touch-action:manipulation}
+ .builder .cb-scopefoot input{height:28px}
+ .builder .cb-strip .cb-rate input[type=number]{font-size:16px;width:48px}
+}
+@media(max-width:700px){
+ .builder .cb-palette .cb-widepart span:not(.cb-partid){white-space:normal;text-overflow:clip;line-height:1.17;overflow-wrap:anywhere}
+ .builder .cb-palette .cb-widepart{min-height:51px}
+ .builder .cb-palette .cb-widepart .cb-partid{line-height:18px}
+ .builder .cb-right{gap:6px}
+ .builder .cb-projects .cb-btn{min-width:0;padding:0 3px;gap:3px}
+ .builder .cb-projects .cb-btn svg{flex-shrink:0}
+ .builder .tree-box .tree-target{overflow-wrap:anywhere}
+ .builder .cb-scope .cb-word{overflow-wrap:anywhere;min-width:0}
+ .builder .cb-top .cb-saved{white-space:normal}
+ .builder .jg-map{max-height:clamp(112px,31dvh,198px)}
+ .builder .jg-map button{white-space:normal;min-width:0;max-width:100%;text-align:left}
+ .builder .cb-plot .cb-leg button span{white-space:normal;line-height:1.2;max-height:30px;overflow-wrap:anywhere}
+ .builder .cb-plot .cb-leg button{flex:0 0 35px}
+ .builder .cb-plot .cb-leg button svg{flex:none}
+}
+@media(max-width:369px){
+ .builder .cb-projects .cb-btn svg{display:none}
+ .builder .cb-board .cb-empty-hint{font-size:15px}
+ .builder .cb-palette .cb-widepart span:not(.cb-partid){font-size:10.5px}
+ .builder .tree-kind{padding:8px 9px;gap:3px}
+ .builder .tree-body .tree-kind button{padding:5px 7px}
+}
+@media(max-height:460px){
+ .builder .tree-box .tree-head,.builder .tree-box .tree-path{padding:5px 12px}
+ .builder .tree-box .tree-kind{padding:4px 10px}
+ .builder .tree-box .tree-foot{display:none}
+ .builder .tree-box .tree-body{height:65dvh}
+ .builder .tree-box .tree-head input{padding-block:6px}
+ .builder .tree-box .tree-body button{min-height:34px;padding:7px}
+ .builder .cb-strip{padding:6px 9px}
+ .builder .cb-shelf{padding:7px 8px}
+}
+
+/* 信号实验室与元件手册。仅预览图可在元件上起手平移，自由搭建保持连线手势。 */
+.builder.lx-player :is(.cb-board,.cb-node,.cb-port,.cb-bit,.cb-wire){touch-action:pan-x pan-y pinch-zoom}
+.builder.lx-player .cb-btn.cb-touch-pan{display:none}
+.builder.lx-player .cb-strip :is(.cb-scan,.cb-clockbar) .cb-rate{min-width:min(225px,100%)}
+.builder .cb-handbook .hb-contact[data-hbin]{touch-action:manipulation}
+.builder .cb-handbook :is(.hb-summary,.hb-reading,.hb-note,.hb-extra,.hb-about){overflow-wrap:anywhere}
+.builder .cb-handbook .hb-picker{min-width:0}
+.builder .cb-handbook .hb-panel{container-type:inline-size}
+@container (max-width:355px){
+ .builder .cb-handbook .hb-drawing{font-size:17px}
+ .builder .cb-handbook .hb-number{font-size:14px}
+ .builder .cb-handbook .hb-chiptext{font-size:19px}
+ .builder .cb-handbook .hb-bit{transform-box:fill-box;transform-origin:center;transform:scale(1.07,1.14)}
+}
+@media(max-width:900px),(pointer:coarse){
+ .lx-filter input,.labconfig select,.labconfig .numbers input,.builder .cb-handbook .hb-config select{font-size:16px}
+ .lx-filter input{min-width:0}
+ .lx-tabs button,.lx-chip div a{min-height:38px}
+ .lx-chip div a{display:inline-flex;align-items:center}
+ .stage .footlab a,.labnotes .more,.builder .cb-handbook .hb-head a,.builder.lx-player .cb-labnote a{min-height:32px}
+ .stage .footlab a{line-height:1.4}
+ .stage .cb-rate,.builder.lx-player .cb-rate,.builder .cb-handbook .hb-config .cb-rate{height:38px}
+ .stage .cb-rate input,.builder.lx-player .cb-rate input,.builder .cb-handbook .cb-rate input{height:30px}
+ :is(.stage,.builder.lx-player,.builder .cb-handbook) .cb-rate input[type=number]{font-size:16px;width:49px}
+ .builder .cb-handbook :is(.hb-actions button,.hb-presets button,.hb-config select,[data-hb=view],.hb-close){min-height:36px}
+ .builder .cb-handbook .hb-head a{margin:0}
+ .builder.lx-player .cb-strip .cb-btn,.builder.lx-player .cb-zoom .cb-action{min-height:35px}
+ .builder.lx-player .cb-zoom .cb-action{min-width:33px}
+ .builder.lx-player .cb-scope .cb-picker{min-height:35px}
+}
+@media(max-width:850px){
+ .stage .footlab.row{bottom:13px;gap:10px}
+ .diagram .pin.change{transform:none}
+ .diagram .pin.change .pin-face{transform-box:fill-box;transform-origin:center;transform:scale(1.17)}
+}
+@media(max-width:550px){
+ .stage .cb-rate{flex:auto}
+ .stage .playbar .cb-rate{flex-basis:240px;max-width:350px}
+ .stage .diagram .pin.change .pin-face{transform:scale(1.36)}
+ .stage .diagram .pin:not(.change) .pin-face{transform-box:fill-box;transform-origin:center;transform:scale(1.15)}
+ .stage .diagram .digit,.stage .diagram .chiptext{font-size:24px}
+ .stage .diagram .lb,.stage .diagram .green{font-size:20px}
+ .labtable .waves svg{font:600 23px Consolas,monospace}
+ .labtable .waves small{line-height:1.7}
+ .labconfig label{gap:5px}
+ .labconfig select{padding-inline:6px}
+ .labconfig .numbers{gap:5px}
+ .labconfig .numbers input{appearance:textfield;-moz-appearance:textfield;padding:0 3px}
+ .labconfig .numbers input::-webkit-inner-spin-button,.labconfig .numbers input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+ .builder .cb-handbook .hb-config .cb-rate{flex:1 0 225px}
+ .builder .cb-handbook .hb-config{gap:8px;flex-wrap:wrap}
+ .builder .cb-handbook .hb-actions{flex-wrap:wrap}
+ .builder .cb-handbook .hb-count{order:4;flex-basis:100%}
+ .builder .cb-handbook .hb-config label{white-space:nowrap}
+ .builder .cb-handbook .hb-section{flex-wrap:wrap}
+ .builder .cb-handbook .hb-panel{padding-inline:8px}
+ .builder .cb-handbook .hb-scroll{padding-inline:9px}
+ .builder .cb-handbook .hb-drawing{touch-action:manipulation}
+}
+@media(max-width:355px){
+ .labconfig .numbers input{width:46px}
+ .labconfig .numbers button{padding-inline:6px}
+ .stage .footlab.row{left:15px;right:15px;font-size:12px}
+ .stage .footlab.row a{font-size:12px}
+ .stage:not(.compact) .diagram .pin.change .pin-face{transform:scale(1.43)}
+ .builder.lx-player .cb-table :is(td,th){padding-inline:5px}
+}
+@media(max-height:460px) and (orientation:landscape){
+ .builder dialog.cb-handbook{max-height:97dvh}
+ .builder dialog.cb-handbook :is(.hb-bar,.hb-foot){padding-block:5px}
+ .builder dialog.cb-handbook .hb-foot button{padding-block:6px}
+ .builder dialog.cb-handbook .hb-scroll{padding-top:10px}
+ .builder dialog.cb-handbook .hb-about{margin-bottom:10px}
+ .builder.lx-player .cb-viewport{max-height:max(175px,68dvh)}
+ .builder.lx-player .cb-strip{padding-block:6px}
+ .builder.lx-player .cb-table{max-height:68dvh}
+ .stage:not(.compact) .stageleft{padding-top:14px}
+ .stage:not(.compact) .stageleft h2{margin-block:6px}
+ .stage:not(.compact) .playbar.row{margin-block:10px 0}
+ .stage:not(.compact) .stageright{padding-top:8px}
+}
+

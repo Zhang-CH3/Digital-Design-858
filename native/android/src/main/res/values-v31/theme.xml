@@ -1,0 +1,6 @@
+<resources>
+    <style name="Launch" parent="Study">
+        <item name="android:windowSplashScreenBackground">@color/paper</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/chip</item>
+    </style>
+</resources>

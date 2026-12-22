@@ -1,0 +1,17 @@
+**/build/
+**/__pycache__/
+*.apk
+*.exe
+*.idsig
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.pem
+*.key
+*.tgz
+*.zip
+local.properties
+signing/
+pass.txt
+

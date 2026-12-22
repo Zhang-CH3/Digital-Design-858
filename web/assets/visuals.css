@@ -1,0 +1,36 @@
+/* 章节中的电路、波形和例表。图宽受内容区约束，溢出时只平移图。 */
+.article .study-example{min-width:0;margin:21px 0 26px;background:#fff;border:1px solid #dfe4f1;border-radius:14px;overflow:hidden}
+.study-example figcaption{padding:14px 18px;font-size:16px;font-weight:660;line-height:1.6;color:#273052;background:#f8f9fe;border-bottom:1px solid #e9edf7}
+.study-example .sv-scroll{max-width:100%;overflow:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#c0c5e2 #f5f6fc}
+.sv-scroll:focus-visible{outline:2px solid #8a7bed;outline-offset:-2px}
+.sv-diagram{padding:14px 10px}
+.sv-diagram>svg{display:block;margin:auto;height:auto;width:100%;font-family:var(--ui-font);line-height:1}
+.sv-diagram text{dominant-baseline:middle}
+.sv-table table{border-collapse:collapse;width:100%;font-size:14px;color:#303a5d;font-variant-numeric:tabular-nums;line-height:1.55}
+.sv-table :is(th,td){text-align:center;padding:10px 12px;min-width:2.75em;border-bottom:1px solid #edf0f7;white-space:nowrap}
+.sv-table thead th{color:#4c5681;background:#fafbff;font-weight:600}
+.sv-table td+td,.sv-table th+th{border-left:1px solid #edf0f7}
+.sv-table tr:last-child td{border-bottom:none}
+.sv-table tbody tr:hover{background:#f6f5ff}
+.sv-table:not(:first-child){border-top:1px solid #edf0f7}
+.sv-table .katex{font-size:1.07em}
+.sv-result{border-top:1px solid #e9edf7;padding:12px 18px;background:#fcfcff;line-height:1.85;font-size:14px;color:#485575;overflow-x:auto;overflow-wrap:anywhere}
+.sv-choices{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;padding:14px 12px 0}
+.sv-choices button{min-height:34px;padding:6px 15px;font-size:14px;font-weight:600;border:1px solid #dce1f2;background:white;color:#505779;border-radius:8px;line-height:1.5}
+.sv-choices [aria-pressed=true]{color:#513bc9;border-color:#b4aafb;background:#eeebff}
+.sv-choices button:hover{border-color:#9181ef}
+.sv-result .katex{font-size:1.12em}
+@media(max-width:590px){
+ .article .study-example{margin:15px 0 20px;border-radius:11px}
+ .study-example figcaption{padding:10px 12px;font-size:15px}
+ .sv-diagram{padding:9px 5px}
+ .sv-table :is(th,td){font-size:13px;padding:8px 7px;min-width:2.15em}
+ .sv-choices{gap:5px;padding:10px 6px 0}
+ .sv-choices button{font-size:13px;padding:5px 9px}
+ .sv-result{font-size:13px;padding:10px 12px}
+}
+.study-example .sv-high{color:#077d6d}
+.study-example .sv-key{font-weight:700}
+.study-example .mos-choices button{font-family:var(--signal-font);letter-spacing:0}
+.sv-scroll.drag-scrolling{cursor:grabbing;user-select:none}
+@media(max-width:378px){.sv-choices.mos-choices button{padding-inline:6px;font-size:12px}.sv-choices.mos-choices{gap:4px;padding-inline:1px}}

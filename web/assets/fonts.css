@@ -1,0 +1,44 @@
+/* 随站加载三个常用字重，使用原始 Web 字体。信号名保留原样，不合并相邻运算符。 */
+@font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:400;src:url("fonts/JetBrainsMono-Regular.woff2") format("woff2");font-display:swap}
+@font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:600;src:url("fonts/JetBrainsMono-SemiBold.woff2") format("woff2");font-display:swap}
+@font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:700;src:url("fonts/JetBrainsMono-Bold.woff2") format("woff2");font-display:swap}
+:root{
+ --ui-font:Verdana,"Microsoft YaHei UI","Microsoft YaHei","PingFang SC","Noto Sans CJK SC","Segoe UI",Arial,sans-serif;
+ --signal-font:"JetBrains Mono",Consolas,"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",monospace;
+ font-family:var(--ui-font)
+}
+kbd,.article h2 span,.article li:before,.numbers button{font-family:var(--ui-font)}
+/* 不覆盖 KaTeX 的数学字体。 */
+.art text,.lx-figure,.lx-chip strong,.labconfig label,.labconfig .numbers input,
+.stage .diagram,.stage .result strong,.labtable table,.labtable .waves svg text,
+.builder .cb-handbook :is(.hb-drawing,.hb-chiptext,.hb-model,.hb-summary,.hb-reading,.hb-config label,.hb-picker,dt),
+.builder .cb-board text,.builder .cb-board :is(.cb-sockname,.jg-label),
+.builder .cb-nodeinfo .cb-tools>strong,.builder .cb-lutbits :is(b,small),
+.builder .cb-partid,.builder .cb-logic,.builder .cb-word:not(:empty),
+.builder .cb-leg button,.builder .cb-plot>svg,.builder .cb-table table,.builder .cb-scan-label,
+.builder .cb-picker,.builder .cb-selectclock,.builder .cb-tick,
+.builder .jg-line code,.builder .jg-out code,.builder .jg-map button strong,.builder .jg-routes button,
+.builder .jg-scroll table,.builder .jg-edit select,.builder .jg-pins select{
+ font-family:var(--signal-font);font-variant-ligatures:none;font-variant-numeric:tabular-nums
+}
+.stage .result,.builder .cb-scan-label,.builder .cb-handbook :is(dt,.hb-reading,.hb-summary){overflow-wrap:anywhere}
+.builder .cb-board :is(.cb-empty,.cb-empty-hint){font-family:var(--ui-font)}
+
+.builder .cb-projects .cb-project{min-height:35px;height:auto;padding-block:6px}
+.builder .cb-projects .cb-project span{white-space:normal;line-height:1.45;overflow:visible;min-width:0;overflow-wrap:anywhere}
+.builder .cb-strip .cb-scan-label{white-space:normal;line-height:1.4;overflow:visible;min-width:0}
+.builder .cb-handbook .hb-head{flex-wrap:wrap;row-gap:4px}
+.builder .cb-handbook .hb-head h2{overflow-wrap:anywhere}
+.lx-guide .cb-handbook .hb-picker{max-width:100%}
+.builder .cb-handbook .hb-picker{max-width:100%;flex:1;width:auto}
+@media(max-width:390px){
+ .builder .cb-handbook .hb-bar{flex-wrap:wrap}
+ .builder .cb-handbook .hb-bar .hb-picker{flex-basis:100%;order:3}
+}
+@media(max-width:340px){
+ .builder .cb-handbook .hb-bar .hb-picker{font-size:12px;padding-inline:5px}
+}
+@media(max-height:380px) and (max-width:390px){
+ .builder dialog.cb-handbook .hb-bar strong{display:none}
+ .builder dialog.cb-handbook .hb-bar .hb-picker{order:0;flex-basis:0}
+}
