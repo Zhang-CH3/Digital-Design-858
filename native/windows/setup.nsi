@@ -11,7 +11,7 @@ CRCCheck force
 !define APP "数电宝典"
 !define OLDAPP "858 复试 · 数字电路"
 !define APPID "858.Circuits.Desktop"
-!define RELEASE "1.2.0"
+!define RELEASE "1.2.1"
 !define PROGRAM "858Circuits.exe"
 !define UNKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\858-Circuits"
 !define MUI_ICON "chip.ico"

@@ -39,7 +39,5 @@ class Shell extends Activity {
     void toast(String s) {
         if (!isFinishing() && !isDestroyed()) Toast.makeText(this,s,Toast.LENGTH_LONG).show();
     }
-    static boolean paper(String s) {
-        return s!=null && s.matches("assets/papers/[aq]([0-9]|1[0-9]|20)[.]pdf");
-    }
+    static final String BOOK = "assets/book.pdf";
 }

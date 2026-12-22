@@ -1,6 +1,6 @@
 # 从源码构建数电宝典
 
-**从本仓库构建得到的是精简版。** 想使用课本原页、完整题目解析和历年试卷，请从[项目首页](../README.md#快速下载)选择对应平台的完整版。
+**从本仓库构建得到的是精简版。** 想使用课本原页和完整题目解析，请从[项目首页](../README.md#快速下载)选择对应平台的完整版。
 
 两个平台都把仓库根目录下的 `web/` 作为离线站点。先在浏览器打开 `web/mainpage.html` 检查内容。打包时整个 `web/` 都会装进应用，请只放准备发布的资料，确保其中没有个人数据或密钥。源码版安卓开屏使用系统粗体。完整版配套资料、商业字体及开发者的签名材料未随源码提供。
 
@@ -16,13 +16,13 @@ $env:ANDROID_HOME = 'D:\Tools\Android\Sdk'
 python -X utf8 native/android/build.py
 ```
 
-脚本编译 Java 和资源，打包网页，检查 APK 对齐及内置文件，输出 `native/android/build/数电宝典-v1.2.0-Android-unsigned.apk`。这个文件还需要签名才能安装。
+脚本编译 Java 和资源，打包网页，检查 APK 对齐及内置文件，输出 `native/android/build/数电宝典-v1.2.1-Android-unsigned.apk`。这个文件还需要签名才能安装。
 
 已有自己的签名文件时，可以用 Android SDK 的 `apksigner`。把签名文件放在仓库外，通过终端提示输入口令。以下命令只引用你已有的签名文件。
 
 ```powershell
 $signer = Join-Path $env:ANDROID_HOME 'build-tools\35.0.1\apksigner.bat'
-$apk = 'native/android/build/数电宝典-v1.2.0-Android'
+$apk = 'native/android/build/数电宝典-v1.2.1-Android'
 & $signer sign --ks 'D:\Private\my-release.jks' --out "$apk.apk" "$apk-unsigned.apk"
 & $signer verify --verbose "$apk.apk"
 ```
@@ -41,7 +41,7 @@ $apk = 'native/android/build/数电宝典-v1.2.0-Android'
 python -X utf8 native/windows/build.py --electron 'D:\Tools\electron-v45.8.2-win32-x64.zip' --rcedit 'D:\Tools\rcedit-x64.exe' --nsis 'D:\Tools\NSIS'
 ```
 
-输出文件为 `native/windows/build/数电宝典-v1.2.0-Windows-x64-Setup.exe`。脚本会核对 Electron 和 rcedit 的 SHA-256，并按安装文件清单生成卸载脚本。自编版本沿用正式版的安装目录和用户数据目录，请在单独的测试账户或虚拟机中验证。
+输出文件为 `native/windows/build/数电宝典-v1.2.1-Windows-x64-Setup.exe`。脚本会核对 Electron 和 rcedit 的 SHA-256，并按安装文件清单生成卸载脚本。自编版本沿用正式版的安装目录和用户数据目录，请在单独的测试账户或虚拟机中验证。
 
 ## 更新版本号
 

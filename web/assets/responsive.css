@@ -120,9 +120,7 @@ body{padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(saf
 #main>.crumb>a{min-height:36px}
 .studygrid .sidefoot a,.studygrid .sectiontitle .more,.formulas section>.row a,.qgrid .meta a,.qgrid .info a{min-height:32px}
 .qgrid .meta{flex-wrap:wrap;row-gap:4px}
-.qgrid .meta .more,.papers .paper .more{white-space:nowrap}
-.qgrid .meta .more,.papers .paper .more{flex-shrink:0}
-.papers .paper .more{min-height:44px}
+.qgrid .meta .more{white-space:nowrap;flex-shrink:0}
 .qgrid .info .other{align-items:baseline}
 .qgrid .info .other b{flex-shrink:0}
 .question .below,.studygrid .below{row-gap:10px}
@@ -147,17 +145,12 @@ body{padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(saf
 @media(max-width:600px){
  #main>.filters #pick{flex:1 1 0%;width:0;max-width:100%;min-width:0;height:42px}
  #main>.filters .btn,#main>.filters .field{height:42px}
- .papers .paper{display:grid;grid-template-columns:40px minmax(0,1fr) max-content;gap:8px;font-size:14px;line-height:1.5}
- .papers .paper .row{margin-left:0;gap:12px}
- .papers .paper .more{gap:3px;font-size:14px}
  .question .meta .more{font-size:13px}
  .question>.row:first-child{column-gap:5px}
  .question #choice:empty{display:none}
 }
 @media(max-width:388px){
  .studygrid .article,.formulas section,.qgrid .question{padding-inline:12px}
- .papers .paper{grid-template-columns:40px minmax(0,1fr);gap:0 8px;padding:11px 0 2px}
- .papers .paper .row{grid-column:2;gap:26px}
 }
 @media(max-width:359px){
  #main>.filters [data-do=random]{padding-inline:8px}
@@ -325,4 +318,3 @@ body{padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(saf
  .stage:not(.compact) .playbar.row{margin-block:10px 0}
  .stage:not(.compact) .stageright{padding-top:8px}
 }
-

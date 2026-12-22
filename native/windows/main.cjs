@@ -113,9 +113,9 @@ function makeWindow(title,doc=false){
 // 外开的 PDF/纯文本也用同样的窗口按钮。文档视图独立加载，不含窗口控制接口。
 function viewDoc(url){
   const f=asset(url);
-  if(!f||!(/\.pdf$/i.test(f)||f==='assets/使用说明.txt'))return;
+  if(f!=='assets/book.pdf'&&f!=='assets/使用说明.txt')return;
   const isPDF=f.endsWith('.pdf'),hash=new URL(url).hash;
-  const fragment=/^#page=\d{1,4}$/.test(hash)?hash:f.startsWith('assets/papers/')?'#view=FitH':'';
+  const fragment=/^#page=\d{1,4}$/.test(hash)?hash:'#view=FitH';
   const target=isPDF?pathToFileURL(path.join(site,f)).href+fragment:origin+encodeURI(f);
   const old=[...viewers].find(w=>!w.isDestroyed()&&w.documentURL===target);
   if(old){if(old.isMinimized())old.restore();old.show();return}

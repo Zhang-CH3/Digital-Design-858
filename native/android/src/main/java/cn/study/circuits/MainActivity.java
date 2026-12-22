@@ -30,6 +30,10 @@ public final class MainActivity extends Shell {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
+        io.execute(()->{
+            File[] files=getCacheDir().listFiles((dir,name)->name.matches("paper[0-9]{1,20}[.]pdf"));
+            if(files!=null)for(File f:files)if(f.isFile())f.delete();
+        });
         root=new FrameLayout(this);
         display(root);
         if(Build.VERSION.SDK_INT>=31) getSplashScreen().setOnExitAnimationListener(s->s.remove());
@@ -146,8 +150,14 @@ public final class MainActivity extends Shell {
             if(!req.isForMainFrame() || !local(u))return true;
             String p=u.getPath();
             if("/mainpage.html".equals(p) || "/assets/使用说明.txt".equals(p)) return false;
-            if(p!=null && p.length()>1 && paper(p.substring(1)))
-                startActivity(new Intent(MainActivity.this,PaperActivity.class).putExtra("asset",p.substring(1)));
+            if(("/"+BOOK).equals(p)){
+                // 站内阅读器优先处理。直接打开 PDF 时保留原页锚点。
+                Intent doc=new Intent(MainActivity.this,PaperActivity.class).putExtra("asset",BOOK);
+                String anchor=u.getFragment();
+                if(anchor!=null && anchor.matches("page=[1-9][0-9]{0,3}"))
+                    doc.putExtra("page",Integer.parseInt(anchor.substring(5))-1);
+                startActivity(doc);
+            }
             return true;
         }
         @Override public void onPageFinished(WebView view,String url) {

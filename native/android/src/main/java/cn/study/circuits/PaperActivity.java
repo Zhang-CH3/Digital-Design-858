@@ -15,6 +15,7 @@ public final class PaperActivity extends Shell {
     private final ExecutorService worker=Executors.newSingleThreadExecutor();
     private PdfRenderer doc;
     private PageView sheet;
+    private static final int FRONT=8;
     private int index, total;
     private volatile boolean dead;
     private boolean rendering, landAtBottom;
@@ -25,12 +26,12 @@ public final class PaperActivity extends Shell {
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         String asset=getIntent().getStringExtra("asset");
-        if(!paper(asset)){finish();return;}
-        index=(state==null)?0:state.getInt("page",0);
+        if(!BOOK.equals(asset)){finish();return;}
+        index=state==null?getIntent().getIntExtra("page",FRONT):state.getInt("page",FRONT);
         LinearLayout root=new PaperLayout();
         LinearLayout head=bar();
         head.addView(button("返回",v->finish()));
-        head.addView(label(asset.contains("/q")?"历年试题":"参考解析",16,INK,true),new LinearLayout.LayoutParams(0,-2,1));
+        head.addView(label("课本原书",16,INK,true),new LinearLayout.LayoutParams(0,-2,1));
         head.addView(button("−",v->sheet.scale(.8f)));
         head.addView(button("适宽",v->sheet.reset()));
         head.addView(button("＋",v->sheet.scale(1.25f)));
@@ -84,18 +85,22 @@ public final class PaperActivity extends Shell {
         v.setOnClickListener(cb);
         return v;
     }
+    private void showNumber(){
+        page.setHint(index<FRONT?"前"+(index+1):"");
+        page.setText(index<FRONT?"":String.valueOf(index+1-FRONT));
+    }
     private void jump(){
         int n=-1;
-        try {n=Integer.parseInt(page.getText().toString())-1;}catch(NumberFormatException ignored){}
+        try {n=Integer.parseInt(page.getText().toString())+FRONT-1;}catch(NumberFormatException ignored){}
         getSystemService(InputMethodManager.class).hideSoftInputFromWindow(page.getWindowToken(),0);
         page.clearFocus();
-        if(n<0 || n>=total) {toast("请填写 1 至 "+total+" 之间的页码");page.setText(String.valueOf(index+1));}
+        if(n<FRONT || n>=total) {toast("请填写 1 至 "+(total-FRONT)+" 之间的页码");showNumber();}
         else go(n);
     }
     private void load(String asset) {
         File tmp=null;
         try{
-            tmp=File.createTempFile("paper",".pdf",getCacheDir());
+            tmp=File.createTempFile("book",".pdf",getCacheDir());
             try(InputStream in=getAssets().open(asset);FileOutputStream out=new FileOutputStream(tmp)){
                 byte[] buf=new byte[65536];int n;
                 while(!dead && (n=in.read(buf))>0)out.write(buf,0,n);
@@ -104,9 +109,9 @@ public final class PaperActivity extends Shell {
             ParcelFileDescriptor fd=ParcelFileDescriptor.open(tmp,ParcelFileDescriptor.MODE_READ_ONLY);
             try { doc=new PdfRenderer(fd); }catch(Exception e){fd.close(); throw e;}
             int last=doc.getPageCount();
-            runOnUiThread(()->{if(!dead){total=last;count.setText("/ "+last);go(Math.min(index,last-1));}});
+            runOnUiThread(()->{if(!dead){total=last;count.setText("/ "+(last-FRONT));go(Math.min(index,last-1));}});
         }catch(Exception ex){
-            runOnUiThread(()->{if(!dead){toast("无法打开试卷，请检查可用空间");finish();}});
+            runOnUiThread(()->{if(!dead){toast("无法打开原书，请检查可用空间");finish();}});
         }finally{if(tmp!=null)tmp.delete();}
     }
     private void go(int n){go(n,false);}
@@ -114,7 +119,7 @@ public final class PaperActivity extends Shell {
         if(n<0 || n>=total || dead)return;
         index=n;
         landAtBottom=fromBottom;
-        page.setText(String.valueOf(n+1));prev.setEnabled(n>0);next.setEnabled(n+1<total);
+        showNumber();prev.setEnabled(n>0);next.setEnabled(n+1<total);
         prev.setAlpha(n>0?1:.4f);next.setAlpha(n+1<total?1:.4f);
         sheet.clear();
         if(rendering)return;
@@ -161,7 +166,7 @@ public final class PaperActivity extends Shell {
         PageView(){
             super(PaperActivity.this);
             slop=ViewConfiguration.get(getContext()).getScaledTouchSlop();
-            setContentDescription("试卷。适宽时左右滑动翻页，也可在页尾上滑或页首下滑。双击或双指缩放。");
+            setContentDescription("原书。适宽时左右滑动翻页，也可在页尾上滑或页首下滑。双击或双指缩放。");
             paint.setTextSize(dp(15));paint.setTextAlign(Paint.Align.CENTER);paint.setColor(INK);
             pinch=new ScaleGestureDetector(getContext(),new ScaleGestureDetector.SimpleOnScaleGestureListener(){
                 public boolean onScale(ScaleGestureDetector s){zoom(s.getScaleFactor(),s.getFocusX(),s.getFocusY());return true;}
@@ -242,7 +247,7 @@ public final class PaperActivity extends Shell {
             bound();
         }
         @Override protected void onDraw(Canvas c){
-            if(pic==null){c.drawText(rendering || total==0?"正在打开试卷…":"本页暂时无法显示",getWidth()/2f,getHeight()/2f,paint);return;}
+            if(pic==null){c.drawText(rendering || total==0?"正在打开原书…":"本页暂时无法显示",getWidth()/2f,getHeight()/2f,paint);return;}
             c.save();c.translate(x,y);c.scale(ratio(),ratio());c.drawBitmap(pic,0,0,paint);c.restore();
         }
     }

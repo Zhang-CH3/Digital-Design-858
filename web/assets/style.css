@@ -1,4 +1,3 @@
-
 :root{--accent:#604de0;--dark:#1d213a;--ink:#3a405d;--muted:#747b94;--soft:#f0eeff;--line:#e2e5ef;--r:16px;font:15px/1.5 "Segoe UI","Microsoft YaHei UI","Microsoft YaHei","PingFang SC",Arial,sans-serif;color:var(--ink);background:#f6f7fb;scroll-padding-top:16px;font-synthesis:weight}
 *{box-sizing:border-box}body,h1,h2,h3,h4,button,p,input,select,dialog,figure,ol{margin:0}
 body{min-height:100vh;display:flex;flex-direction:column}h1,h2,h3,h4{color:var(--dark);font-weight:700}h1{font-size:30px;line-height:1.36;letter-spacing:.015em}h2{font-size:22px}h3{font-size:18px}
@@ -71,8 +70,8 @@ nav a.on{color:var(--accent);font-weight:700}nav .on:after{content:"";position:a
 .field{flex:1;min-width:0;padding:0 14px;gap:10px;background:white;border:1px solid var(--line);color:var(--muted);border-radius:10px}
 .field input{border:none;box-shadow:none;padding:10px 0;color:var(--ink);flex:1}
 .qcount{margin:19px 0 11px;color:var(--muted);font-size:13px}
-.papers{padding:0 22px}.paper{border-bottom:1px solid var(--line);min-height:62px}.paper:last-child{border:none}.paper b{min-width:52px}
-.paper .row{margin-left:auto;gap:30px}.load{margin:24px auto;display:flex;width:max-content}
+
+.load{margin:24px auto;display:flex;width:max-content}
 .studygrid,.qgrid{display:grid;grid-template-columns:280px minmax(0,1fr);align-items:start;gap:22px}
 .syllabus{padding:18px;position:sticky;top:16px}
 .syllabus select{font-weight:600;width:100%;color:var(--dark);padding:10px;font-size:15px}
@@ -172,7 +171,7 @@ dialog::backdrop{background:#16193475;backdrop-filter:blur(4px)}
  .article,.question,.formulas section{padding:17px}.article h2,.question h1{font-size:19px}.article h2 span{font-size:18px}.article h3,.self h3,.question h3{font-size:16px}.article li{padding-left:30px}
  .eq{font-size:15px;padding:14px 12px}.bodytext,.trap{font-size:15px}.trap{padding:11px;gap:6px}.below{gap:14px}.below .row{gap:8px}.below .btn{padding:0 11px}
  .qgrid aside{grid-template-columns:minmax(0,1fr);gap:0}.question h1{margin:13px 0 15px;font-size:18px}
- .paper .row{gap:10px}.paper b{min-width:35px}.papers{padding:0 12px}.paper,.paper a{font-size:12px;gap:5px}.paper a{gap:2px}
+
  .progress{gap:20px 12px;padding:16px}.progress b,.progress span{font-size:12px}.searchhead{padding:6px}.hints{gap:7px}#results{padding:0 16px 16px}.sidelist{flex-wrap:nowrap;overflow:auto;scrollbar-width:thin}.sidelist a{white-space:nowrap}.smalllist .qrow{gap:5px}.mindmap{min-width:945px}
  footer{font-size:11px}footer .row .row{gap:15px}
 }

@@ -301,17 +301,12 @@ function searchBank(test,v){
 let returnBank='',filterText='',bankPage=0;
 function library(kind='e',n=0){
  if(!Object.hasOwn(kindnames,kind))kind='e';if(n<0||n>(kind==='r'?9:8))n=0;
- const papers=key==='papers',ref=kind==='r',route='bank/'+kind+'/'+n;
+ const ref=kind==='r',route='bank/'+kind+'/'+n;
  if(returnBank!==route){filterText='';bankPage=0}returnBank=route;
  let items=bank.filter(q=>kind==='c'?q.choice:q.kind===kind);
- const bar=tabs([...Object.entries(kindnames).filter(([k])=>k!=='c'||bank.some(q=>q.choice)).map(([k,t])=>['bank/'+k,t+' <span>'+bank.filter(q=>k==='c'?q.choice:q.kind===k).length+'</span>',k]),...(PAPERS.length?[['papers','历年试题 <span>'+PAPERS.length+'</span>']]:[])],papers?'papers':kind);
+ const bar=tabs(Object.entries(kindnames).filter(([k])=>k!=='c'||bank.some(q=>q.choice)).map(([k,t])=>['bank/'+k,t+' <span>'+bank.filter(q=>k==='c'?q.choice:q.kind===k).length+'</span>',k]),kind);
  main.innerHTML=title('题目索引',window.SOURCE_INDEX_ONLY?'按原书题号查找，配合纸质书练习。':'',link('record/review','待复习 · '+state.review.length,'btn','reset'))+bar+
- (papers?`<section class="panel papers">${PAPERS.map(([y,n],i)=>`<div class="row paper"><b>${y}</b><span>${n}</span><div class="row"><a href="assets/papers/q${i}.pdf" target="_blank" class="more">试题 ${ic('go',15)}</a><a href="assets/papers/a${i}.pdf" target="_blank" class="more">参考解析 ${ic('go',15)}</a></div></div>`).join('')}</section>`:
- `<div class="row filters">${picker(n,ref)}${searchField(window.SOURCE_INDEX_ONLY?'搜索题号、标题或知识点':'搜索题号、题干或解析',filterText)}${button('random',ic('shuffle',17)+'随机一题','btn','从当前筛选结果随机抽题')}</div><div id="qset"></div>`);
- if(papers){
-  if(!PAPERS.length) $('.papers').innerHTML='<p style="padding:1rem">GitHub 版未附历年试卷。</p>';
-  return;
- }
+ `<div class="row filters">${picker(n,ref)}${searchField(window.SOURCE_INDEX_ONLY?'搜索题号、标题或知识点':'搜索题号、题干或解析',filterText)}${button('random',ic('shuffle',17)+'随机一题','btn','从当前筛选结果随机抽题')}</div><div id="qset"></div>`;
  const show=()=>{
   const test=matcher(filterText);
   const list=items.filter(q=>(!n||q.ch===n)&&test(questionIndex.get(q)));sessionQs=list;
@@ -688,7 +683,7 @@ document.addEventListener('keydown',e=>{
 // 每个栏目至多保留一份当前页面，生命周期与本窗口相同。
 // 缓存真实节点以保留练习、事件和画布历史，不克隆或序列化题图。
 const tabsInUse=new Map();
-const group=code=>({q:'bank',papers:'bank',formula:'study',build:'lab'})[code]||code;
+const group=code=>({q:'bank',formula:'study',build:'lab'})[code]||code;
 const knownTabs=new Set(['home','study','bank','lab','help','record']);
 const routeOf=hash=>hash.slice(1).split('/',1)[0]||'home';
 let currentGroup='';
@@ -754,7 +749,7 @@ function render(event){
  switch(key){
  case 'study':study(+a||1,+b||1);break;
  case 'formula':formulas(+a||0);break;
- case 'bank':case 'papers':library(a,+b||0);break;
+ case 'bank':library(a,+b||0);break;
  case 'q':showQ(a);break;
  case 'lab':laboratory(a,b);break;
  case 'build':builder(a);break;

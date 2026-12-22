@@ -6,22 +6,22 @@
 
 **三个版本都能离线使用，均含「课本速查」和「题目解析」。** 选一个适合自己设备的版本即可。
 
-| 平台 | 完整版 v1.2.0 | 安装或打开 |
+| 平台 | 完整版 v1.2.1 | 安装或打开 |
 | --- | --- | --- |
-| Windows 10 / 11（x64） | [下载 EXE · 308.4 MiB](https://github.com/Zhang-CH3/Digital-Design-858/releases/download/v1.2.0/ShuDianBaoDian-v1.2.0-Windows-x64-Setup.exe) | 双击安装包，从桌面或开始菜单打开「数电宝典」 |
-| 安卓 8.0 及以上 | [下载 APK · 188.1 MiB](https://github.com/Zhang-CH3/Digital-Design-858/releases/download/v1.2.0/ShuDianBaoDian-v1.2.0-Android.apk) | 用系统浏览器下载，打开 APK 安装 |
-| 电脑免安装 | [下载离线网页版 · 169.7 MiB](https://github.com/Zhang-CH3/Digital-Design-858/releases/download/v1.2.0/ShuDianBaoDian-v1.2.0-Web.zip) | 完整解压，用 Edge 或 Chrome 打开 `数字电路复习/mainpage.html` |
+| Windows 10 / 11（x64） | [下载 EXE · 300.2 MiB](https://github.com/Zhang-CH3/Digital-Design-858/releases/download/v1.2.1/ShuDianBaoDian-v1.2.1-Windows-x64-Setup.exe) | 双击安装包，从桌面或开始菜单打开「数电宝典」 |
+| 安卓 8.0 及以上 | [下载 APK · 179.5 MiB](https://github.com/Zhang-CH3/Digital-Design-858/releases/download/v1.2.1/ShuDianBaoDian-v1.2.1-Android.apk) | 用系统浏览器下载，打开 APK 安装 |
+| 电脑免安装 | [下载离线网页版 · 161.5 MiB](https://github.com/Zhang-CH3/Digital-Design-858/releases/download/v1.2.1/ShuDianBaoDian-v1.2.1-Web.zip) | 完整解压，用 Edge 或 Chrome 打开 `数字电路复习/mainpage.html` |
 
 ![数电宝典 Windows 完整版首页，四位串行进位加法器演示 1100 + 1001 + 1 = 10110](docs/img/home-full.png)
 
-在 [Releases](https://github.com/Zhang-CH3/Digital-Design-858/releases) 页面下载时，展开 **Assets**，按设备选 `Setup.exe`、`Android.apk` 或 `Web.zip`。GitHub 自动生成的 `Source code` 和仓库的 `Code → Download ZIP` 均为精简源码，不含教材原页、完整题解和试卷。
+在 [Releases](https://github.com/Zhang-CH3/Digital-Design-858/releases) 页面下载时，展开 **Assets**，按设备选 `Setup.exe`、`Android.apk` 或 `Web.zip`。GitHub 自动生成的 `Source code` 和仓库的 `Code → Download ZIP` 均为精简源码，不含教材原页和完整题解。
 
-[下载 SHA-256 校验值](https://github.com/Zhang-CH3/Digital-Design-858/releases/download/v1.2.0/SHA256.txt) · [查看最新版](https://github.com/Zhang-CH3/Digital-Design-858/releases/latest)
+[下载 SHA-256 校验值](https://github.com/Zhang-CH3/Digital-Design-858/releases/download/v1.2.1/SHA256.txt) · [查看最新版](https://github.com/Zhang-CH3/Digital-Design-858/releases/latest)
 
 ## 按课本复习
 
 - **课本速查**　按章、节、小节翻到原书对应位置，也可以输入印刷页码。试试输入 `4.1.4`，直接跳到第 67 页的小节标题附近。默认适宽，滚轮或上下滑动可连续翻页。
-- **题目解析**　共 494 道题解，含 165 道课本例题、279 条章末练习和 50 道参考试题。先独立作答，再点「查看解析」核对步骤。另有 77 道单选自测和 21 份历年试题与回忆稿及配套解析。
+- **题目解析**　共 494 道题解，含 165 道课本例题、279 条章末练习和书后 9 套参考试题中的 50 道大题。先独立作答，再点「查看解析」核对步骤。另有 77 道单选自测。
 - **章节学习**　8 章、44 个知识点。到 2.5 试试[卡诺图的三种圈法](docs/img/kmap.png)，到 3.2 切换 [CMOS 复合门](docs/img/cmos.png)的输入，观察导通路径。在「公式速查」里搜 `t_pLH` 或 `t_pHL`，可以对照原书复习传播延迟。
 - **信号实验室**　「经典示例」支持单步、调速和自动播放。「自由搭建」提供 150 道课本接线练习、参考接线和自动判题。第一次接线，可以先到「使用说明 → 快速上手」，用两个开关点亮一盏灯。
 
@@ -44,7 +44,7 @@ Windows 请先关闭旧版，再用同一账户运行安装包。安卓直接打
 
 ## 运行源码
 
-仓库提供可独立运行的精简版，保留章节知识点、纸质书页码索引、题号索引、仿真、参考接线与自动判题。直接用仓库源码打包得到的也是精简版。需要阅读教材原页、查看完整题解或历年试卷，请下载上方的 **Releases 完整版**。
+仓库提供可独立运行的精简版，保留章节知识点、纸质书页码索引、题号索引、仿真、参考接线与自动判题。直接用仓库源码打包得到的也是精简版。需要阅读教材原页或查看完整题解，请下载上方的 **Releases 完整版**。
 
 点 **Code → Download ZIP**，解压后打开 `web/mainpage.html`，无需安装 Node.js 或启动服务器。也可以使用 Git 获取源码。
 
