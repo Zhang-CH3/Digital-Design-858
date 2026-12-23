@@ -472,7 +472,7 @@ window.mountBuilder=function(container,preset='',options={}){
  }
  const project=k=>{const g=projects[k]??=initial(k);g.probes??=[];return g};
  let graph=project(mode),selected=null,start=null,drag=null,clock=0,zoom=1,blocked=false,message='',wirePreview=null;
- let c,vs,rows=[],cursor=0,W=960,H=456,palette=clocked(graph)?2:0,probing=false,stamps=[],counter=0,sample=0,scopeSource='all',focusTrace=null;
+ let c,vs,rows=[],cursor=0,W=960,H=456,palette=clocked(graph)?2:0,probing=false,stamps=[],sample=0,scopeSource='all',focusTrace=null;
  let manualType='74X148',marking=null,currentTarget='';
  stored=null;
  const save=()=>{projects[mode]=graph;if(preview)return;blocked=!persist({mode,projects})};
@@ -698,6 +698,7 @@ window.mountBuilder=function(container,preset='',options={}){
   graph.probes=graph.probes.filter(x=>Object.hasOwn(pool,x));
   indices=new Map(Object.keys(pool).map((r,i)=>[r,i]));
   pins=Array.from(indices.keys(),r=>r.split(':').map(Number));
+  c.axes=Sim.clockAxes(graph).map((axis,i)=>({...axis,i,key:ref(axis.id,axis.pin),level:axis.fall?0:1}));
   const list=c.clocks.map(n=>[n.id,c.labels[n.id]]);
   if(!list.some(([id])=>id==scopeSource))scopeSource='all';
   $('.cb-selectclock').innerHTML=choices([['all','全部时钟'],...list],scopeSource);
@@ -726,15 +727,43 @@ window.mountBuilder=function(container,preset='',options={}){
   const v=data[indices.get(r)];
   return v===0||v===1?v:null
  }
+ function traceAxis(){
+   return c.axes.find(a=>a.id==scopeSource)||c.axes[0]
+ }
+ function traceTime(snap,axis){
+   if(!axis)return '采样 '+snap.index;
+   const count=snap.counts[axis.i],name=c.clocks.length>1?c.labels[axis.id]:'CLK';
+   if(!count)return name+' 0';
+   return name+' · 第 '+count+' 个'+(axis.fall?'下降沿':'上升沿')+(snap.hits[axis.i]?'':'后')
+ }
+ function traceDescription(snap,axis){
+   const time=traceTime(snap,axis);
+   if(axis&&snap.hits[axis.i])return time;
+   return time+'　·　'+snap.label
+ }
  function record(label){
   // 全部端口只保留最近 256 个电平，新增探针也能回看已有数据。
   const data=new Int8Array(pins.length);
   for(let j=0;j<pins.length;j++)data[j]=read(pins[j][0],pins[j][1])??-1;
+  // 采样可以是换数、反例回放或其他时钟翻转。只按实际的 0→1 / 1→0 计数。
+  const prev=stamps.at(-1),counts=prev?prev.counts.slice():new Float64Array(c.axes.length);
+  const hits=new Uint8Array(c.axes.length);
+  for(const axis of c.axes){
+    const now=signal(data,axis.key),old=prev?signal(prev.data,axis.key):null;
+    if(now!=null&&old===1-now){
+      axis.last=now?'↑':'↓';
+      if(now===axis.level){counts[axis.i]++;hits[axis.i]=1}
+    }
+  }
   if(stamps.length>=cap.samples)stamps.shift();
-  stamps.push({data,index:sample++,label:label.length>100?label.slice(0,98)+'…':label,cycle:counter});
+  stamps.push({data,index:sample++,label:label.length>100?label.slice(0,98)+'…':label,counts,hits});
   focusTrace=null
  }
- function fresh(){sample=counter=0;lastEdge='';stamps=[];record('初态')}
+ function resetTrace(){
+   sample=0;stamps=[];focusTrace=null;
+   for(const axis of c.axes)axis.last=''
+ }
+ function fresh(){resetTrace();record('初态')}
  function watch(r){
   if(!Object.hasOwn(pool,r))return;
   let i=graph.probes.indexOf(r);
@@ -803,8 +832,8 @@ window.mountBuilder=function(container,preset='',options={}){
    if(traceDrag?.id===e.pointerId)traceDrag=null
  });
  function plot(keep=false){
-  const snapshot=stamps[focusTrace??stamps.length-1];
-  const vector=marking&&snapshot?marking.display(k=>signal(snapshot.data,k),focusTrace==null?null:snapshot.index):'';
+  const snapshot=stamps[focusTrace??stamps.length-1],axis=traceAxis();
+  const vector=marking&&snapshot?marking.display(k=>signal(snapshot.data,k),focusTrace==null?null:traceTime(snapshot,axis)):'';
   const probes=graph.probes,rows=probes.length,scope=$('.cb-scope'),picker=$('.cb-picker');
   scope.hidden=!rows&&!c.timed&&!probing&&!Object.keys(pool).length;
   tracebar.hidden=!rows;traceEmpty.hidden=!!rows;traceLeg.hidden=!rows;traceSvg.toggleAttribute('hidden',!rows);
@@ -822,22 +851,29 @@ window.mountBuilder=function(container,preset='',options={}){
   const offset=focusTrace==null?last:clamp(keep?traceOffset:active-Math.floor(limit/2),0,last);
   traceOffset=offset;traceLimit=limit;
   const frame=stamps.slice(offset,offset+limit),current=stamps[active],h=35,H=h*rows+36;
-  // 以实际绘图区宽度排采样号。优先保留光标下的编号，其余按字宽避让。
+  // 有 CLK 时刻度对齐触发沿（格左边界），无 CLK 时采样号仍在格中心。
   const W=Math.max(80,traceSvg.clientWidth),w=W/limit,mark=active-offset;
-  const space=String(frame.at(-1).index).length*7.5+5;
-  const labelX=j=>clamp((j+.5)*w,space/2,W-space/2);
+  const number=s=>axis?s.counts[axis.i]:s.index;
+  const tick=s=>!axis||s.index===0||s.hits[axis.i];
+  const space=String(number(frame.at(-1))).length*7.5+5;
+  const position=j=>(axis?j:j+.5)*w;
+  const labelX=j=>clamp(position(j),space/2,W-space/2);
+  let selectedTick=mark;
+  while(selectedTick>=0&&!tick(frame[selectedTick]))selectedTick--;
   let previous=-Infinity;
   let lines='',traces='',legend='';
   const color=['#aaa3ff','#51e0bf','#82c4ff','#f7bc76','#ed9dc7','#bdcbfb'];
   for(let j=0;j<=limit;j++){
     const x=j*w,snap=frame[j];
-    if(j)lines+=`<path d="M${x} 2V${H-26}" stroke="${j%2?'#383e61':'#495072'}" stroke-dasharray="${j%2?'3 4':'none'}"/>`;
+    const major=axis?snap?.hits[axis.i]:j%2===0;
+    if(j)lines+=`<path d="M${x} 2V${H-26}" stroke="${major?'#495072':'#383e61'}" stroke-dasharray="${major?'none':'3 4'}"/>`;
     if(snap){
       if(active===offset+j)lines+=`<rect width="${w}" x="${x}" height="${H-26}" rx="4" fill="#a59bff" opacity=".2"/>`;
-      const tx=labelX(j);
-      if(j===mark||tx===(j+.5)*w&&tx-previous>=space&&Math.abs(tx-labelX(mark))>=space){
-        if(j===mark&&tx!==(j+.5)*w)lines+=`<path d="M${(j+.5)*w} ${H-25}L${tx} ${H-19}" fill="none" stroke="#a59bff"/>`;
-        lines+=`<text y="${H-7}" x="${tx}" font-size="12" text-anchor="middle" fill="${j===mark?'#fff':'#bcbfdb'}">${snap.index}</text>`;
+      if(!tick(snap))continue;
+      const tx=labelX(j),chosen=j===selectedTick;
+      if(chosen||tx-previous>=space&&(selectedTick<0||Math.abs(tx-labelX(selectedTick))>=space)){
+        if(tx!==position(j))lines+=`<path d="M${position(j)} ${H-25}L${tx} ${H-19}" fill="none" stroke="#a59bff"/>`;
+        lines+=`<text y="${H-7}" x="${tx}" font-size="12" text-anchor="middle" fill="${chosen?'#fff':'#bcbfdb'}">${number(snap)}</text>`;
         previous=tx
       }
     }
@@ -856,27 +892,23 @@ window.mountBuilder=function(container,preset='',options={}){
   });
   traceLeg.innerHTML=legend;
   traceSvg.setAttribute('viewBox','0 0 '+W+' '+H);traceSvg.setAttribute('height',H);
-  traceSvg.innerHTML=`${lines}${traces}${frame.map((snap,j)=>`<rect data-sample="${j+offset}" x="${w*j}" width="${w}" height="${H}" fill="transparent"><title>采样 ${snap.index}　${esc(snap.label)}</title></rect>`).join('')}`;
+  traceSvg.setAttribute('aria-label',axis?'节点波形，横轴为 CLK '+(axis.fall?'下降沿':'上升沿')+'序号':'节点波形，横轴为采样序号');
+  traceSvg.innerHTML=`${lines}${traces}${frame.map((snap,j)=>`<rect data-sample="${j+offset}" x="${w*j}" width="${w}" height="${H}" fill="transparent"><title>${esc(traceDescription(snap,axis))}</title></rect>`).join('')}`;
   const word=probes.filter(r=>c.byId[r.split(':')[0]].t!=='clk').map(r=>value(signal(current.data,r))).join('');
   $('.cb-word').textContent=vector||(word?'读数 '+word:'');
   $('.cb-word').title=vector?'按题目端口顺序读取当前采样，共用节点也逐位显示。':'从上到下依次读取所选信号，略去时钟源。';
-  const beat=Math.floor(current.cycle/2)+' CLK';
-  const suffix=c.clocks.length&&!current.label.includes(beat)?'　·　'+beat:'';
-  traceReadout.textContent='采样 '+current.index+'　·　'+current.label+suffix;
+  traceReadout.textContent=traceDescription(current,axis);
   review.max=stamps.length-1;review.value=active;review.disabled=stamps.length<2;
-  review.setAttribute('aria-valuetext','采样 '+current.index)
+  review.setAttribute('aria-label',axis?'回看时钟波形':'回看采样');
+  review.setAttribute('aria-valuetext',traceReadout.textContent)
  }
  const countText=$('.cb-count'),edgeMark=$('.cb-edge');
- let lastEdge='';
  act('edge').title='半个时钟周期，时钟翻转一次';
  act('tracePulse').title=act('pulse').title='单脉冲 = 1 CLK，时钟翻转两次';
- function countEdge(clks){
-   counter++;
-   lastEdge=clks.every(n=>n.v===1)?'↑':clks.every(n=>n.v===0)?'↓':'↕'
- }
  function tickStatus(){
-   window.paintPulseNumber(countText,counter,false);
-   edgeMark.textContent=lastEdge
+   const axis=traceAxis();
+   window.paintPulseNumber(countText,axis?stamps.at(-1)?.counts[axis.i]??0:0);
+   edgeMark.textContent=axis?.last||''
  }
  function applyInput(why,clockOnly=false){
    if(!clockOnly){marking?.invalidate();marking?.pins()}
@@ -895,7 +927,7 @@ window.mountBuilder=function(container,preset='',options={}){
    if(c.sim.error?.includes('反馈')){stop();status();return}
    let clks=only?[only]:c.clocks.filter(n=>scopeSource==='all'||scopeSource==n.id);
    if(!clks.length)return;
-   clks.forEach(n=>n.v^=1);countEdge(clks);
+   clks.forEach(n=>n.v^=1);
    applyInput(clks.map(n=>c.labels[n.id]+(n.v?' ↑':' ↓')).join('  '),true)
  }
  function scanOnce(){
@@ -1055,10 +1087,10 @@ window.mountBuilder=function(container,preset='',options={}){
        redraw();frameProject()
      },
      replay(binding,fail){
-       checkpoint();probing=false;sample=counter=0;lastEdge='';stamps=[];
+       checkpoint();probing=false;resetTrace();
        const extra=[...c.clocks.map(key=>ref(key.id)),...binding.outputs,...binding.inputs];
        graph.probes=[...new Set([...extra,...graph.probes])].slice(0,cap.signals);
-       Grader.replay(graph,binding,c.sim,fail,(label,edge)=>{if(edge)countEdge(c.clocks);record(label)});
+       Grader.replay(graph,binding,c.sim,fail,record);
        currents();marking?.pins();save();paint();status();plot();renderTable();
        port.scrollIntoView({block:'nearest'})
      }
@@ -1333,7 +1365,11 @@ window.mountBuilder=function(container,preset='',options={}){
     case 'resetClock':stop();c.sim.reset();message='';fresh();currents();save();paint();status();plot();break;
     case 'probe':stop();resetSelection();probing=!probing;paint();status();plot();break;
     case 'dropTrace':graph.probes=[];save();paint();plot();break;
-    case 'clearTrace':stamps=[];sample=0;record('当前');plot();break;
+    case 'clearTrace':{
+      const latest=stamps.at(-1);
+      stamps=[{...latest,index:0,label:'当前',hits:new Uint8Array(c.axes.length)}];
+      sample=1;focusTrace=null;plot();break
+    }
     case 'latest':focusTrace=null;plot();break;
     case 'manual':case 'details':hand(c.byId[selected?.id]?.t);break;
    }
@@ -1344,7 +1380,7 @@ window.mountBuilder=function(container,preset='',options={}){
 
    if(el.matches('.cb-project'))switchProject(el.value);
    if(el.matches('.cb-picker')&&el.value)watch(el.value);
-   if(el.matches('.cb-selectclock')){stop();scopeSource=el.value}
+   if(el.matches('.cb-selectclock')){stop();scopeSource=el.value;tickStatus();plot()}
    if(el.matches('[data-config]')&&el.value!==''){
      const n=c.byId[selected?.id];if(!n)return;const d=spec(n.t),k=el.dataset.config;
      checkpoint();selected={id:n.id};

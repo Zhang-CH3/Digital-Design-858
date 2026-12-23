@@ -73,9 +73,9 @@ window.mountRate=function(root,kind,callback){
 };
 })();
 
-// 只显示已完成的完整周期。每次 CLK 翻转仍单独采样。
-window.paintPulseNumber=(slot,edges)=>{
- const digits=String(Math.floor(edges/2));
+// 显示有效触发沿序号，每个时钟周期计一次。
+window.paintPulseNumber=(slot,count)=>{
+ const digits=String(count);
  if(!slot.firstElementChild)slot.innerHTML='<span class="beat-n"></span><span> CLK</span>';
  const center=slot.firstElementChild;
  if(center.textContent===digits)return;

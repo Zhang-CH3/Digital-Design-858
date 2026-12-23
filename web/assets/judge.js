@@ -292,11 +292,11 @@
    if(fail.method!=='seq'){write(fail.bits);e.reset();mark('反例 '+display(fail.bits),false);return}
    for(let i=0;i<fail.list.length;i++){
     write(fail.list[i]);if(!i)e.reset();else e.update();
-    mark(''+i+' CLK · '+(i?'低电平换数':'初态'),false);
+    mark(i?'低电平换数':'初态',false);
     const steps=i===fail.list.length-1?(fail.phase===3?1:fail.phase):2;
     for(let j=1;j<=steps;j++){
-      clks.forEach(n=>n.v=j===1?1:0);e.update();mark(''+(i+(j===2?1:0))+' CLK · '+(j===1?'↑':'↓'),true);
-      if(j===1&&fail.high?.[i]){write(fail.high[i]);e.update();mark(''+i+' CLK · 高电平换数',false)}
+      clks.forEach(n=>n.v=j===1?1:0);e.update();mark(j===1?'↑':'↓',true);
+      if(j===1&&fail.high?.[i]){write(fail.high[i]);e.update();mark('高电平换数',false)}
     }
    }
  }
@@ -324,7 +324,7 @@
    area.innerHTML=`<div class="jg-line"><b>${mode}</b><span class="jg-summary"></span><button type="button" data-judge="info" aria-expanded="false">判题范围 ${ic('down',13)}</button><button type="button" data-judge="pins" aria-expanded="false">接线表 ${ic('down',13)}</button></div>
     <div class="jg-values" hidden></div><div class="jg-pins" hidden></div>
     <div class="jg-info" hidden><strong>${esc(r.note)}</strong>
-     <div>${r.clk?'每段从低电平开始。CLK 只计完整周期，分别检查换数、上升沿和下降沿后的输出。':r.inputs.length>12?'用约简有序二叉决策图比较全部组合，超出资源上限则改用抽样。':'逐组检查稳态输出。'+(r.care?'跳过本题的无关输入。':'')} 按实际电平判题，不检查器件型号、门数和延迟。</div></div>
+     <div>${r.clk?'每段从低电平开始。CLK 按触发沿编号，分别检查换数、上升沿和下降沿后的输出。':r.inputs.length>12?'用约简有序二叉决策图比较全部组合，超出资源上限则改用抽样。':'逐组检查稳态输出。'+(r.care?'跳过本题的无关输入。':'')} 按实际电平判题，不检查器件型号、门数和延迟。</div></div>
     <div class="jg-out" role="status" hidden></div>
     <div class="jg-ports" hidden></div>`;
    root.append(area);
@@ -347,11 +347,11 @@
    let partId=0;
    // 端口有位序且允许扇出，不能用去重的节点集合拼题目输出。
    const levels=$('.jg-values');
-   function display(read,sample){
+   function display(read,time){
      const vector=ks=>ks.map(k=>k?(read(k)??'?'):'?').join('');
      const input=vector(b.inputs),output=vector(b.outputs);
      const text=(input?'输入 '+input+'  →  ':'')+'输出 '+output;
-     const live=sample==null?text:'回看采样 '+sample+'　'+text;
+     const live=time==null?text:'回看'+time+'　'+text;
      levels.hidden=!b.outputs.some(Boolean);
      if(levels.textContent!==live)levels.textContent=live;
      return text
@@ -436,9 +436,11 @@
      if(x.status==='sample'){message('warning','抽样未发现差异','已检查 '+num(x.count)+' 组输入。完整检查超出资源上限，抽样结果不能证明等价。');return}
      const seq=x.method==='seq';
      const diffs=r.outputs.flatMap((p,i)=>x.actual[i]===x.expect[i]?[]:[esc(p.name)+' 应为 <b>'+x.expect[i]+'</b>，实测 <b>'+(x.actual[i]??'?')+'</b>']);
-     const heading=seq?'第 '+(x.index+1)+' 段 · '+x.name+' · '+Math.floor(x.beat/2)+' CLK · '+x.stage:'输入 '+bits(x.bits);
+     const fall=seq&&Sim.clockAxes(graph())[0]?.fall;
+     const trigger=beat=>Math.floor((beat+(fall?0:1))/2);
+     const heading=seq?'第 '+(x.index+1)+' 段 · '+x.name+' · '+trigger(x.beat)+' CLK · '+x.stage:'输入 '+bits(x.bits);
      message('wrong','未通过',esc(heading));
-     const details=seq?`<details><summary>查看出错前的波形数据和完整输入序列</summary><div class="jg-scroll"><table><thead><tr><th>累计 CLK</th><th>采样点</th><th>输入</th><th>期望</th><th>实测</th></tr></thead><tbody>${x.history.map(s=>`<tr><td>${Math.floor(s.beat/2)}</td><td>${s.stage}</td><td>${bits(s.bits)}</td><td>${bits(s.expect)}</td><td>${bits(s.actual)}</td></tr>`).join('')}</tbody></table></div>
+     const details=seq?`<details><summary>查看出错前的波形数据和完整输入序列</summary><div class="jg-scroll"><table><thead><tr><th>CLK 序号</th><th>采样点</th><th>输入</th><th>期望</th><th>实测</th></tr></thead><tbody>${x.history.map(s=>`<tr><td>${trigger(s.beat)}</td><td>${s.stage}</td><td>${bits(s.bits)}</td><td>${bits(s.expect)}</td><td>${bits(s.actual)}</td></tr>`).join('')}</tbody></table></div>
        <div>${r.inputs.length?'复位后，输入按 '+esc(names(r.inputs))+' 排列，空格分隔时钟周期，箭头表示高电平时换数。<code>'+x.list.map((v,i)=>bits(v)+(x.high?.[i]?'→'+bits(x.high[i]):'')).join(' ')+'</code>':'本段无数据输入，复位后连续驱动时钟。'}</div></details>`:'';
      out.insertAdjacentHTML('beforeend',`<div class="jg-diff"><div><strong>${diffs.join('　·　')}</strong>
       <div>${pairs(r.inputs,x.bits)}　｜　输出位序 <code>${esc(names(r.outputs))}</code>　期望 <code>${bits(x.expect)}</code>　实测 <code>${bits(x.actual)}</code></div>

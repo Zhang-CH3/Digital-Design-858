@@ -241,5 +241,30 @@
     // 仅编译或打开画布时不修改外部时钟，也不把初始高电平当成一次上升沿。
     return reset(false);
   }
-  window.Sim={types,spec,create,compile};
+  // 横轴以外部时钟为准。沿缓冲器、反相器追到源头，不把级联 Q 的跳变再算一次。
+  function clockAxes(graph) {
+    const nodes=new Map(graph.nodes.map(n=>[n.id,n]));
+    const wire=new Map(graph.links.map(l=>[l.b+':'+l.i,l.a]));
+    const axes=new Map(graph.nodes.filter(n=>n.t==='clk').map(n=>[n.id,{id:n.id,pin:0}]));
+    let manual;
+    for(const n of graph.nodes){
+      const s=spec(n.t);
+      if(s.clock==null)continue;
+      let fall=!!s.edge&&n.edge==='fall';
+      manual??={id:n.id,pin:-1-s.clock,fall};
+      let src=nodes.get(wire.get(n.id+':'+s.clock));
+      const seen=new Set();
+      while(src&&(src.t==='not'||src.t==='buf')&&!seen.has(src.id)){
+        seen.add(src.id);
+        if(src.t==='not')fall=!fall;
+        src=nodes.get(wire.get(src.id+':0'));
+      }
+      const axis=axes.get(src?.id);
+      if(!axis)continue;
+      // 同一源同时驱动两种触发沿时，以其上升沿为统一标尺。
+      axis.fall=axis.fall===undefined?fall:axis.fall&&fall;
+    }
+    return axes.size?[...axes.values()]:manual?[manual]:[];
+  }
+  window.Sim={types,spec,create,compile,clockAxes};
 })();

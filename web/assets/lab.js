@@ -70,7 +70,8 @@ function next(s){
  return s.type==='D'?s.j:s.type==='T'?s.q^s.j:s.q?1-s.k0:s.j
 }
 function feedback(s){return s.mode==='串行'?s.j:(s.q&1)^(s.mode==='扭环形'?1:0)}
-const cycles=t=>Math.floor(t/2);
+// 三个时序示例均从低电平开始，奇数半步为上升沿，下一下降沿沿用该编号。
+const triggerNumber=t=>Math.ceil(t/2);
 function clocked(s){
  const {q,n,k,type,t}=s,clk=t%2,m=clk?q:next(s),isFF=k==='ff',reg=k==='reg';
  let d='',value,rule,status;
@@ -102,27 +103,28 @@ function clocked(s){
    value=`${bin(q,n)}　→　<b>${bin(m,n)}</b>`
  }
  const bits=isFF?['Q']:arr(n,i=>'Q'+sub(n-1-i));
- const progress=t===0?'初态 0 CLK':`${cycles(t)} CLK ${clk?'↑':'↓'}`;
+ const progress=t===0?'初态 0 CLK':`${triggerNumber(t)} CLK ${clk?'↑':'↓'}`;
  status=`${progress} · CLK=${clk}· ${clk?'下一步保持':status}`;
  const signal=i=>i===0?'0':i%2?'1 ↑':'0 ↓';
  const names=type==='JK'?['J','K']:[type];
  const heads=['CLK 数','电平',...(isFF?[...names,'沿前 Q','沿后 Q']:[...bits,'十进制'])];
- const rows=s.trace.slice(-8).map(([i,v,j,k,before])=>[cycles(i),signal(i),...(isFF?[...names.map((_,index)=>(index?k:j)??'—'),before??'—',v]:[...bin(v,n),v])]);
+ const rows=s.trace.slice(-8).map(([i,v,j,k,before])=>[triggerNumber(i),signal(i),...(isFF?[...names.map((_,index)=>(index?k:j)??'—'),before??'—',v]:[...bin(v,n),v])]);
  return {pic:svg(690,d,282),value,rule:'上升沿更新<br>'+rule,status,heads,rows,title:'时钟记录',current:rows.length-1,bits}
 }
 const defaultSpan=13,minSpan=Math.ceil(defaultSpan/2),maxSpan=defaultSpan*2;
 function wave(s,bits){
  const hist=s.trace.slice(-s.span),h=36,base=(bits.length+1)*h;
- // 每格半周期，仅在完整周期的起点标时。首格可能从上升沿开始。
- const space=String(cycles(s.t)).length*14+5,x=Math.max(65,42+space/2);
- const w=(700-x-Math.max(24,space/2))/s.span,first=hist[0][0]%2;
- const count=cycles(hist.length-1-first),intervals=Math.floor(count/Math.ceil(space/(2*w)));
- const ticks=new Set([first+2*count,...arr(intervals,i=>first+2*Math.round(i*count/intervals))]);
+ // 刻度对齐上升沿所在格的左边界。窗口移动后沿用原编号，空间不足时优先标最新沿。
+ const space=String(triggerNumber(s.t)).length*14+5,x=Math.max(65,42+space/2);
+ const w=(700-x-Math.max(24,space/2))/s.span,step=2*Math.ceil(space/(2*w));
+ const ticks=new Set();
+ if(hist[0][0]===0)ticks.add(0);
+ for(let i=hist.length-1-(s.t%2?0:1);i>=0;i-=step)ticks.add(i);
  const path=(values,i,cl)=>`<path class="wave-signal" d="M${x} ${i*h+33-values[0]*18}${values.map(v=>`V${i*h+33-v*18}h${w}`).join('')}" stroke="${cl}" fill="none" stroke-width="2.5"/>`;
- const grid=hist.map(([t],i)=>(i?`<path stroke="#e1e1ef" d="M${x+w*i} 3v${base+6}"/>`:'')+(ticks.has(i)?label(x+w*i,base+21,cycles(t)):'')).join('');
+ const grid=hist.map(([t],i)=>(i?`<path stroke="#e1e1ef" d="M${x+w*i} 3v${base+6}"/>`:'')+(ticks.has(i)?label(x+w*i,base+21,triggerNumber(t)):'')).join('');
  const zero=arr(bits.length+1,i=>`<path class="wave-left" d="M${x} ${i*h+15}v18"/><path class="wave-zero" d="M${x} ${i*h+33}h${w*s.span}"/>`).join('');
  const signals=['CLK',...bits].map((b,i)=>label(28,i*h+24,b)+path(i?hist.map(r=>bit(r[1],s.n-i)):hist.map(r=>r[0]%2),i,i?'#6756db':'#079e88')).join('');
- return `<svg viewBox="0 0 700 ${base+40}" role="img" aria-label="${cycles(hist[0][0])} 至 ${cycles(s.t)} CLK 的输出波形">${label(28,base+21,'t')}${grid}${zero}${signals}</svg>`
+ return `<svg viewBox="0 0 700 ${base+40}" role="img" aria-label="输出波形，CLK 上升沿编号 ${triggerNumber(hist[0][0])} 至 ${triggerNumber(s.t)}">${label(28,base+21,'CLK')}${grid}${zero}${signals}</svg>`
 }
 
 function hazard(s){
@@ -188,7 +190,7 @@ window.mountLab=(root,key,home=false,preset)=>{
     <input type="range" min="${minSpan}" max="${maxSpan}" step="1" value="${s.span}" aria-label="波形显示格数">
     <button type="button" aria-label="多显示一格">+</button>
     <output></output><button type="button" title="恢复默认 ${defaultSpan} 格" aria-label="恢复默认 ${defaultSpan} 格">默认</button>
-   </div></div><div class="labwave-plot"></div><small>横轴为已完成的 CLK 数，每格半周期。</small>
+   </div></div><div class="labwave-plot"></div><small>0 表示初态，数字标在各次上升沿，每格半个周期。</small>
   </div>`);
   plot=$('.labwave-plot');
   const range=$('.labwave-range input'),num=$('.labwave-range output');

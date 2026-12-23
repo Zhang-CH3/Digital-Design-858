@@ -285,7 +285,7 @@ window.openHandbook=function(modal,t,onAdd,onDemo,hbOptions={}){
   const detail=reading(t+':'+chosen,v,out);
   $('.hb-reading').textContent=detail;$('.hb-reading').hidden=!detail;
   if(seq){
-    window.paintPulseNumber($('.hb-count'),ticks,false);
+    window.paintPulseNumber($('.hb-count'),Math.floor((ticks+(spec.edge&&edge==='fall'?0:1))/2));
     $('.hb-clock').textContent='CLK = '+v[spec.clock]+(ticks?(v[spec.clock]?' ↑':' ↓'):'　');
   }
  }
