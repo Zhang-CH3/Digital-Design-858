@@ -420,7 +420,7 @@ define('x4-19',b=>{
  b.note('按 ABCD 的二进制编号，8、9、12、15 是无关项。画布可观察这些状态，但不作为判题依据。');
 });
 define('x4-20',b=>{
- const r=decode(b,word(b,'X',3,6));
+ const r=decode(b,word(b,'X',3,0));
  const low=combine(b,r,0,2,4,6);
  show(b,'Y',[low,low,combine(b,r,1,2,3,5,6,7),combine(b,r,3,5),combine(b,r,4,5,7),combine(b,r,6,7)]);
  b.note('按 X² + 3 验证六位输出。Y1 与 Y0 共用一条逻辑信号，可以从同一节点引出。');
@@ -1004,8 +1004,8 @@ define('e6-28',b=>{
 });
 define('e6-29',b=>{
  const clk=b.clock(),load=b.input('load',1),q=shift(b,clk,{data:bits(10),s1:load});
- b.set(q,4,b.xor(q[2],q[3]));show(b,q.slice(1),1);b.out('Z',q[0]);
- b.note('从全零初态开始，令 load 在第一个上升沿为 1，随后改为 0。从装入完成时起读首位。按 QD 至 QA 记状态，Z 另从 QA 引出。');
+ b.set(q,4,b.xor(q[2],q[3]));show(b,q.slice(1),1);b.out('Q0/Z',q[0]);
+ b.note('初态为全零。第一个上升沿令 load = 1，装入后置 0。从装入的 1010 起按 QD、QC、QB、QA 记录 Q3Q2Q1Q0。QA 同时是最低位 Q0 和输出 Z，判题共用 Q0/Z 这一个端口。');
  b.sequence(single('1'+'0'.repeat(31)+'1'+'0'.repeat(7)));b.cycles(48);
 });
 define('e6-30',b=>{
@@ -1119,7 +1119,7 @@ define('x6-64',b=>{
 define('x6-65',b=>{
  const clk=b.clock(),m=b.input('M'),q=shift(b,clk,{init:1});
  b.set(q,4,b.xor(q[3],m));show(b,q);
- b.note('为统一判题相位，两种模式均从 QA 至 QD 为 1000 的状态开始，即 Q3 至 Q0 为 0001。这也是扭环主循环中的一态。中途切换 M 不会自动重置。');
+ b.note('按 QA 至 QD 设置初态。手动测周期时，M = 0 选 1000，M = 1 选 0000。M 只改变反馈，切换后需手动复位。自动判题共用 1000，即 Q3Q2Q1Q0 = 0001，恰好是扭环从全零出发经第一个上升沿到达的状态。');
  b.sequence(single('0'.repeat(8)+'1'.repeat(16)+'0'.repeat(8)));b.cycles(48);
 });
 define('x6-67',b=>{

@@ -9,6 +9,7 @@ import re
 import subprocess
 import tempfile
 import zipfile
+from page_assets import add_assets, verify_ranges, TEXT
 from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parent
@@ -62,12 +63,14 @@ def check_embedded(apk, site_files):
             raise ValueError('Duplicate archive member')
         if not {'classes.dex', 'AndroidManifest.xml', 'assets/mainpage.html'} <= set(names):
             raise ValueError('Missing APK entry point')
-        if set(site_files) != {n for n in names if n.startswith('assets/')}:
-            raise ValueError('APK asset inventory differs from source site')
+        restored = verify_ranges(archive, site_files)
         for name, path in site_files.items():
+            if name in restored:
+                continue
             info = archive.getinfo(name)
-            if info.compress_type != zipfile.ZIP_STORED or info.file_size != path.stat().st_size:
-                raise ValueError(f'Missing uncompressed source data: {name}')
+            method = zipfile.ZIP_DEFLATED if path.suffix.lower() in TEXT else zipfile.ZIP_STORED
+            if info.compress_type != method or info.file_size != path.stat().st_size:
+                raise ValueError(f'Wrong format or size for source data: {name}')
             with archive.open(info) as a, path.open('rb') as b:
                 if digest(a) != digest(b):
                     raise ValueError(f'Site file changed during build: {name}')
@@ -105,8 +108,7 @@ def package(tmp, main, site):
     with zipfile.ZipFile(apk, 'a', compression=zipfile.ZIP_STORED, allowZip64=False) as out:
         for f in sorted(dex.glob('classes*.dex')):
             out.write(f, f.name)
-        for name, path in files.items():
-            out.write(path, name)
+        add_assets(out, files)
     aligned = tmp/'aligned.apk'
     run(tmp, ALIGN, '-f', '4', apk, aligned)
     run(tmp, ALIGN, '-c', '4', aligned)

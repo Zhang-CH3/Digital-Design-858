@@ -26,16 +26,16 @@ for(const q of BANK)if(Object.hasOwn(practice,q.id)){
  names[q.id]='第 '+q.ch+' 章 · '+(q.kind==='x'?'习题':'例 ')+q.num+'　'+q.title
 }
 const advice=window.boardNotes={
- johnson:['扭环计数器用末级反相输出 QN 反馈到首级 D。从全零开始，经过 8 个上升沿回到原位，可作八分频或八相节拍发生器。','study/6/6'],
- ring:['仅送入一个 1，Q₃Q₂Q₁Q₀ 依次为 1000、0100、0010、0001。可用于四路轮询、流水灯和四相节拍。','study/6/6'],
+ johnson:['扭环计数器用末级反相输出 QN 反馈到首级 D。从全零开始，经过 8 个上升沿回到原位，可作八分频或八相节拍发生器。','study/6/4'],
+ ring:['仅送入一个 1，Q₃Q₂Q₁Q₀ 依次为 1000、0100、0010、0001。可用于四路轮询、流水灯和四相节拍。','study/6/4'],
  shift:['每个上升沿将 X 移入首级。依次送入 1、0、1、1，4 个上升沿后 Q₃Q₂Q₁Q₀ = 1101。','q/e6-13'],
- dual:['M = 0 时 QD 直接反馈，M = 1 时反相反馈。切换后按新初态复位，环形取 1000，扭环取 0000。','study/6/6'],
- custom:['反馈真值表以 QA QB QC QD 为地址。每个上升沿将 F 移入 QA，其余位向右移。可用 QD 作为串行序列输出。','study/6/7'],
+ dual:['M = 0 时 QD 直接反馈，M = 1 时反相反馈。切换后按新初态复位，环形取 1000，扭环取 0000。','study/6/4'],
+ custom:['反馈真值表以 QA QB QC QD 为地址。每个上升沿将 F 移入 QA，其余位向右移。可用 QD 作为串行序列输出。','study/6/4'],
  mod11:['例 4　QD 与 QB 同为 1 时 CLR 拉低。状态 1010 保持一个时钟周期，在下一上升沿清零，模数为 11。','q/e6-4'],
  mod10:['例 5　译码同样取 QD 和 QB。到达 1010 时立即异步清零，稳定状态仅有 0～9。理想波形不显示瞬态 1010。','q/e6-5'],
  divide:['J = K = 1，每个有效沿 Q 翻转一次，周期加倍。触发沿可选上升沿或下降沿。','q/e5-6'],
- ripple:['T 固定为 1，前级 Q 的下降沿触发下一级。各级依次二分频，按 Q₃Q₂Q₁Q₀ 读数。','study/6/5'],
- sync:['四个 T 触发器共用时钟。某位的所有低位都为 1 时，该位在下一个上升沿翻转。','study/6/3'],
+ ripple:['T 固定为 1，前级 Q 的下降沿触发下一级。各级依次二分频，按 Q₃Q₂Q₁Q₀ 读数。','study/6/4'],
+ sync:['四个 T 触发器共用时钟。某位的所有低位都为 1 时，该位在下一个上升沿翻转。','study/6/4'],
  series:['例 11　QA、QB、QC 作地址，从初态起每个时钟周期读一次 Y，序列 10101011 循环出现。序列由 74X151 的 D0～D7 决定。','q/e6-11'],
  decode:['例 7　低有效输出 Y0、Y3、Y6、Y7 接与非门。仅当 CBA 为 0、3、6、7 时，F = 1。','q/e4-7'],
  subtract:['M = 0 计算 A + B。M = 1 时，四个异或门反相 B 并把 C0 置 1，得到 A − B。C4 为 0 表示发生借位。','q/e4-15'],
@@ -111,9 +111,15 @@ const classic=name=>{
 // 课本画布按题独立保存。只放置起步元件，参考接线由玩家主动载入。
 function exercise(id){
  const meta=practice[id],g={nodes:[],links:[],goal:'blank',probes:[]};
- const parts=meta.parts.map((p,i)=>({id:i+1,t:'in',v:0,init:0,edge:'rise',bias:.42,...(typeof p==='string'?{t:p}:clone(p))}));
- const clk=parts.find(n=>n.t==='clk'),inputs=parts.filter(n=>['in','low','high'].includes(n.t)),outputs=parts.filter(n=>n.t==='out');
  const plan=Reference.make(id);
+ // 起步画布仅复用端口顺序和开关初值。信号相同的输出也各留一盏灯，允许同一节点分支。
+ const preset=plan?[
+  ...plan.inputs.map(p=>({t:'in',v:plan.graph.nodes.find(n=>n.id===p.id).v})),
+  ...meta.parts.filter(p=>!['in','out'].includes(typeof p==='string'?p:p.t)),
+  ...plan.outputs.map(()=>'out')
+ ]:meta.parts;
+ const parts=preset.map((p,i)=>({id:i+1,t:'in',v:0,init:0,edge:'rise',bias:.42,...(typeof p==='string'?{t:p}:clone(p))}));
+ const clk=parts.find(n=>n.t==='clk'),inputs=parts.filter(n=>['in','low','high'].includes(n.t)),outputs=parts.filter(n=>n.t==='out');
  if(plan){
   const sw=inputs.filter(n=>n.t==='in');
   if(sw.length===plan.inputs.length)sw.forEach((n,i)=>{if(!n.tag)n.tag=plan.inputs[i].name});
@@ -122,18 +128,20 @@ function exercise(id){
  }
  const middle=parts.filter(n=>!io(n.t));
  const pad=clk?56:26,cols=[];
+ const rows=parts.length>28?8:parts.length>15?6:4;
+ const maxHeight=rows===8?870:rows===6?650:470;
  function pack(items,per=4){
   let col=null;
   for(const n of items){
     const h=tall(n)+(!block(n.t)?40:25),w=2*size(n)+48;
-    if(!col||col.list.length===per||col.h+h>470||col.big!==block(n.t)){
+    if(!col||col.list.length===per||col.h+h>maxHeight||col.big!==block(n.t)){
      col={list:[],h:0,w:0,big:block(n.t)};cols.push(col)
     }
     col.h+=h;col.w=Math.max(w,col.w);col.list.push([n,h]);
   }
  }
- pack(inputs,4);if(clk&&!inputs.length)cols.push({w:132,h:0,list:[]});
- pack(middle,middle.length>4?3:2);pack(outputs,4);
+ pack(inputs,rows);if(clk&&!inputs.length)cols.push({w:132,h:0,list:[]});
+ pack(middle,rows>4?rows-1:middle.length>4?3:2);pack(outputs,rows);
  const width=cols.reduce((w,col)=>w+col.w,0),height=Math.max(456,...cols.map(col=>col.h+pad+18));
  const space=Math.max(0,(960-width)/(cols.length+1));let left=space;
  for(const col of cols){
@@ -146,7 +154,8 @@ function exercise(id){
  if(clk){clk.x=72;clk.y=height-35;g.probes.push(ref(clk.id))}
  for(const n of parts){
   if(SEQ[n.t]&&clk&&!meta.noClock)g.links.push({a:clk.id,b:n.id,o:0,i:SEQ[n.t].clock,bus:clk.y});
-  if((SEQ[n.t]||n.t==='out')&&g.probes.length<7)g.probes.push(ref(n.id));
+  // 判题与波形使用同一组具名输出，不能用每片的第一个 Q 端猜位序。
+  if((n.t==='out'||(!plan&&SEQ[n.t]))&&g.probes.length<cap.signals)g.probes.push(ref(n.id));
  }
  g.nodes=parts;
  return g
@@ -794,6 +803,8 @@ window.mountBuilder=function(container,preset='',options={}){
    if(traceDrag?.id===e.pointerId)traceDrag=null
  });
  function plot(keep=false){
+  const snapshot=stamps[focusTrace??stamps.length-1];
+  const vector=marking&&snapshot?marking.display(k=>signal(snapshot.data,k),focusTrace==null?null:snapshot.index):'';
   const probes=graph.probes,rows=probes.length,scope=$('.cb-scope'),picker=$('.cb-picker');
   scope.hidden=!rows&&!c.timed&&!probing&&!Object.keys(pool).length;
   tracebar.hidden=!rows;traceEmpty.hidden=!!rows;traceLeg.hidden=!rows;traceSvg.toggleAttribute('hidden',!rows);
@@ -847,8 +858,8 @@ window.mountBuilder=function(container,preset='',options={}){
   traceSvg.setAttribute('viewBox','0 0 '+W+' '+H);traceSvg.setAttribute('height',H);
   traceSvg.innerHTML=`${lines}${traces}${frame.map((snap,j)=>`<rect data-sample="${j+offset}" x="${w*j}" width="${w}" height="${H}" fill="transparent"><title>采样 ${snap.index}　${esc(snap.label)}</title></rect>`).join('')}`;
   const word=probes.filter(r=>c.byId[r.split(':')[0]].t!=='clk').map(r=>value(signal(current.data,r))).join('');
-  $('.cb-word').textContent=word?'读数 '+word:'';
-  $('.cb-word').title='从上到下依次读取所选信号，略去时钟源。';
+  $('.cb-word').textContent=vector||(word?'读数 '+word:'');
+  $('.cb-word').title=vector?'按题目端口顺序读取当前采样，共用节点也逐位显示。':'从上到下依次读取所选信号，略去时钟源。';
   const beat=Math.floor(current.cycle/2)+' CLK';
   const suffix=c.clocks.length&&!current.label.includes(beat)?'　·　'+beat:'';
   traceReadout.textContent='采样 '+current.index+'　·　'+current.label+suffix;
@@ -968,7 +979,11 @@ window.mountBuilder=function(container,preset='',options={}){
  function renderTable(){
    $('.cb-test').hidden=c.timed;
    if(c.timed){rows=[];$('.cb-table').replaceChildren();$('.cb-math').replaceChildren();return}
-   const {ins,outs,labels,expr}=c,task=tasks[graph.goal],dense=ins.length<=8&&(1<<ins.length)*(ins.length+outs.length)>cap.table,ready=ins.length&&outs.length&&ins.length<=8&&!dense;
+   const {ins,labels,expr}=c,ports=marking?.ports();
+   // 逐脚读取多输出芯片，保留同源的各位。
+   const ordered=ports&&ports.binding.outputs.every(Boolean)&&!tasks[graph.goal];
+   const outs=ordered?ports.binding.outputs.map((k,i)=>{const [id,o]=k.split(':').map(Number);return {id,o,name:ports.outputs[i].name}}):c.outs;
+   const task=tasks[graph.goal],dense=ins.length<=8&&(1<<ins.length)*(ins.length+outs.length)>cap.table,ready=ins.length&&outs.length&&ins.length<=8&&!dense;
    const test=task&&task.inputs===ins.length&&task.outputs===outs.length;
    const score=$('.cb-score'),table=$('.cb-table'),math=$('.cb-math');
    score.className='cb-score';score.textContent='';rows=[];cursor=0;
@@ -982,7 +997,7 @@ window.mountBuilder=function(container,preset='',options={}){
    }else{
      for(let j=0;j<(1<<ins.length);j++){
        const bits=Array.from(j.toString(2).padStart(ins.length,'0'),Number);
-       const v=c.evaluate(bits),actual=outs.map(n=>v[n.id]),expected=test?task.calc(bits):[];
+       const v=c.sim.evaluate(bits),actual=outs.map(n=>v[n.id]?.[n.o??0]??null),expected=test?task.calc(bits):[];
        const ok=test&&expected.every((e,i)=>actual[i]===e);
        rows.push({bits,actual,expected,ok});
      }
@@ -990,13 +1005,13 @@ window.mountBuilder=function(container,preset='',options={}){
      if(test){score.textContent=correct+' / '+rows.length+' 组通过';score.classList.add(correct===rows.length?'is-right':'is-wrong');}
      cursor=parseInt(ins.map(n=>n.v).join(''),2);
      const cell=(v,cl='')=>'<td class="'+cl+'">'+value(v)+'</td>';
-     const top=ins.map(n=>'<th>'+esc(labels[n.id])+'</th>').join('')+outs.map(n=>'<th class="cb-actual">'+esc(labels[n.id])+'</th>').join('')+(test?outs.map(n=>'<th>目标 '+esc(labels[n.id])+'</th>').join('')+'<th>核对</th>':'');
+     const top=ins.map(n=>'<th>'+esc(labels[n.id])+'</th>').join('')+outs.map(n=>'<th class="cb-actual">'+esc(n.name??labels[n.id])+'</th>').join('')+(test?outs.map(n=>'<th>目标 '+esc(labels[n.id])+'</th>').join('')+'<th>核对</th>':'');
      table.innerHTML='<table><thead><tr>'+top+'</tr></thead><tbody>'+rows.map(({bits,actual,expected,ok},j)=>
        '<tr title="设为 '+bits.join('')+'" data-row="'+j+'" tabindex="0" class="'+(j===cursor?'cb-now':'')+'">'+bits.map(b=>cell(b)).join('')+
        actual.map((v,i)=>cell(v,'cb-actual'+(test&&v!==expected[i]?' cb-bad':''))).join('')+
        expected.map(v=>cell(v)).join('')+(test?'<td class="'+(ok?'cb-ok':'cb-bad')+'">'+icon(ok?'check':'warn')+'</td>':'')+'</tr>').join('')+'</tbody></table>';
    }
-   math.innerHTML=(tip?'<p class="cb-tip">'+tip+'</p>':'')+(outs.length?'<strong>当前电路</strong>'+outs.map(n=>'<p class="cb-formula">'+esc(labels[n.id])+' = '+esc(expr[n.id])+'</p>').join(''):'')+
+   math.innerHTML=(tip?'<p class="cb-tip">'+tip+'</p>':'')+(c.outs.length?'<strong>当前电路</strong>'+c.outs.map(n=>'<p class="cb-formula">'+esc(labels[n.id])+' = '+esc(expr[n.id])+'</p>').join(''):'')+
    c.parts.map(s=>'<p class="cb-formula">'+esc(s)+'</p>').join('')+
    (task?'<strong>目标关系</strong><p class="cb-formula">'+task.formula+'</p>':'')+
    '<p class="cb-fine">'+(ready?'选中一行可代入该组输入。':'')+'端口按添加顺序编号，表中为稳态值。</p>';
@@ -1027,7 +1042,7 @@ window.mountBuilder=function(container,preset='',options={}){
      detach:exerciseFor(mode)?null:()=>changeTarget(''),
      assign(binding){
        checkpoint();if(binding)graph.binding=binding;else delete graph.binding;
-       marking.refresh();prepareSignals();save();paint();status();plot()
+       marking.refresh();prepareSignals();save();paint();status();plot();renderTable()
      },
      locate(id,link=-1){
        const n=c.byId[id];if(!n)return;
@@ -1397,7 +1412,7 @@ window.mountBuilder=function(container,preset='',options={}){
  function beginSlide(e){
    const a=board.getBoundingClientRect(),b=port.getBoundingClientRect();
    slide={id:e.pointerId,x:e.clientX,y:e.clientY,left:b.left-a.left,top:b.top-a.top,
-     mouse:e.pointerType!=='touch',moved:false,page:window.scrollY};
+     mouse:e.pointerType!=='touch',moved:false,page:document.getElementById('page-scroll').scrollTop};
    root.setPointerCapture(e.pointerId)
  }
  function beginNavigation(e){
@@ -1448,7 +1463,7 @@ window.mountBuilder=function(container,preset='',options={}){
      const sx=clamp(x,Math.min(0,slide.left),Math.max(board.clientWidth-port.clientWidth,slide.left));
      const sy=clamp(y,Math.min(0,slide.top),Math.max(board.clientHeight-port.clientHeight,slide.top));
      moveView(sx,sy,true);
-     if(Math.abs(dy)>Math.abs(dx))window.scrollTo({top:slide.page+y-sy,behavior:'instant'})
+     if(Math.abs(dy)>Math.abs(dx))document.getElementById('page-scroll').scrollTo({top:slide.page+y-sy,behavior:'instant'})
    }
    return true
  }

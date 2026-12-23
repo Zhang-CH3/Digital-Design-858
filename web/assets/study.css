@@ -1,0 +1,65 @@
+/* 页头与内容区共享窗口宽度，滚动条属于正文。 */
+html,body{height:100%;min-height:0;overflow:hidden}
+html{scroll-padding:0}
+body{height:100vh;height:100dvh}
+#header{position:relative;flex:none}
+#page-scroll{position:relative;flex:1 1 auto;min-height:0;min-width:0;display:flex;flex-direction:column;overflow:auto;scroll-padding:14px 0;overscroll-behavior-y:contain}
+#page-scroll>main,#page-scroll>footer{flex-shrink:0}
+#page-scroll>main{flex:1 0 auto}
+#page-scroll:focus{outline:none}
+#page-scroll .syllabus,#page-scroll .guide-index{top:14px}
+html.has-study-layer #page-scroll{overflow:hidden}
+#main .heading h1.section-title{font-family:"HYWenHei 85W",var(--ui-font);font-weight:400;font-synthesis:none;letter-spacing:.012em;overflow-wrap:anywhere}
+.filters .field{overflow:hidden;align-items:center;min-height:42px;box-sizing:border-box}
+.filters .field input[type=search]{min-width:0;height:100%;min-height:0;max-height:100%;align-self:stretch;line-height:1.45;padding:0;margin:0;background:transparent;box-shadow:none;outline:none;border:0;border-radius:0;appearance:none}
+.filters .field:focus-within{border-color:#8374ed;box-shadow:0 0 0 3px #6c5cea1c}
+.filters .field>svg{flex:none}
+body dialog.choice-panel[open]{position:fixed;display:flex;flex-direction:column;width:min(420px,calc(100% - 32px));padding:0;max-height:min(680px,calc(var(--study-space) - 24px));overflow:hidden;border:none;border-radius:18px;box-shadow:0 15px 55px #19205438;background:white;color:var(--ink)}
+body dialog.choice-panel[data-behind]{display:none}
+.choice-head{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px 12px 21px;border-bottom:1px solid #e8e9f7;color:#212849;font-size:17px;line-height:1.5}
+.choice-head button{font-size:24px;line-height:1;border-radius:12px;background:#f5f5fc;color:#6c7397;width:35px;height:35px}
+.choice-list{min-height:0;position:relative;overflow:auto;overscroll-behavior:contain;padding:7px;scrollbar-width:thin}
+.choice-group{padding:8px 12px;color:#737ba1;font-size:13px}
+.choice-list button{display:flex;text-align:left;align-items:center;justify-content:flex-start;gap:12px;width:100%;font-size:15px;line-height:1.55;color:#323853;min-height:48px;border-radius:11px;padding:11px 13px;white-space:normal;overflow-wrap:anywhere}
+.choice-index{flex:none;color:#656b8b}
+.choice-list button[aria-selected=true]{background:#eeebff;color:#5546cf;font-weight:700}
+.choice-list button[aria-selected=true] .choice-index{color:inherit}
+.choice-list button:disabled{opacity:.47}
+.choice-check{margin-inline-start:auto;color:inherit;font-weight:700}
+.choice-list button:active{background:#f1f0ff}
+.choice-list button:focus-visible{outline:2px solid #7567e4;outline-offset:-2px}
+#exit-reminder{position:fixed;z-index:3050;bottom:calc(env(safe-area-inset-bottom,0px) + 36px);left:50%;transform:translateX(-50%);font:500 15px/1.45 var(--ui-font);max-width:92vw;text-align:center;width:max-content;background:#292847f5;color:white;border:1px solid #ffffff30;box-shadow:0 7px 24px #16193433;border-radius:16px;padding:12px 22px;pointer-events:none;opacity:0}
+#exit-reminder.visible{animation:exit-reminder 200ms linear 2300ms both}
+@keyframes exit-reminder{from{opacity:1}to{opacity:0}}
+@media(max-height:420px){.choice-head{padding:6px 12px 6px 18px}.choice-list button{min-height:42px;padding-block:7px}#exit-reminder{bottom:14px}}
+/* 学案的分段导航与横向可读区 */
+.article .chapter-jumps{display:flex;flex-wrap:wrap;gap:7px;margin:18px 0 23px}
+.chapter-jumps button{font-size:14px;line-height:1.5;text-align:start;color:#584bc5;border:1px solid #e0dbfc;background:#f8f7ff;border-radius:9px;padding:6px 11px;min-height:34px;white-space:normal;overflow-wrap:anywhere}
+.chapter-jumps button:hover,.chapter-jumps button:focus-visible{background:#ede9ff;border-color:#b4aae8}
+.article .learn-block{margin:24px 0;min-width:0}
+.article .learn-block h3{margin:0 0 9px;padding:0;color:#242d52;font-size:18px;line-height:1.65}
+.article .learn-block+.learn-block{border-top:1px solid #eceef8;padding-top:23px}
+.learn-block .bodytext+.bodytext{margin-top:8px}
+.article .bodytext .katex-display{overflow:auto;padding-block:4px}
+.article .bodytext,.article .learn-block h3,.article .sv-result,.article figcaption,.article .trap>div{min-width:0;overflow-wrap:anywhere;overflow-x:auto}
+.article .study-example{overflow:hidden}
+.article .study-example .sv-body,.article .sv-result{min-width:0}
+.sidelist a span{flex-shrink:0}
+.sidelist a{overflow-wrap:anywhere}
+.article .practice>summary{cursor:pointer}
+#main .syllabus select{max-width:100%}
+.article .learn-block:focus{outline:none}
+@media(max-width:620px){
+ .article .learn-block{margin:18px 0}
+ .article .learn-block+.learn-block{padding-top:16px}
+ .article .learn-block h3{font-size:17px}
+ .chapter-jumps button{font-size:13px;padding:6px 9px}
+ .filters .field{height:auto;min-height:max(42px,2.7em)}
+}
+@media(max-height:300px){body dialog.choice-panel[open]{overflow-y:auto}.choice-list{min-height:52px}}
+
+.jg-values,.cb-word{font-variant-numeric:tabular-nums;overflow-wrap:anywhere;white-space:normal}
+.jg-values{color:#4338ac;font:600 14px/1.65 "JetBrains Mono",monospace;letter-spacing:.04em;padding:4px 0 2px}
+.cb-scope .cb-title{flex-wrap:wrap;min-width:0;max-width:100%}
+
+.jg-wire-out{display:inline-block;vertical-align:top;max-width:100%;overflow-wrap:anywhere;margin-right:8px}

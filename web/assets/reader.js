@@ -167,7 +167,15 @@ if(window.SOURCE_INDEX_ONLY){
  list.onclick=e=>{const b=e.target.closest('[data-row]');if(b){const t=toc[+b.dataset.row];select(t,t[3])}};
  bookIndex.querySelector('button').onclick=()=>bookIndex.close();
  window.dismissBook=()=>window.dismissStudyLayer();
- window.openStudyBook=()=>{
+ let isBookTab=false;
+ window.backFromBookTab=()=>{
+   delete bookIndex.dataset.root;
+   if(!isBookTab||!bookIndex.open||!window.studyLayerActive(bookIndex))return false;
+   if(field.value){field.value='';select(null);draw();return true}
+   bookIndex.dataset.root='true';return true
+ };
+ window.openStudyBook=(direct=true)=>{
+   isBookTab=direct;
    window.showStudyLayer(bookIndex);
    if(!list.childElementCount){select(null);draw()}
  };
@@ -175,7 +183,7 @@ if(window.SOURCE_INDEX_ONLY){
    const a=e.target.closest('a'),m=/^assets\/book\.pdf(?:#page=(\d+))?$/.exec(a?.getAttribute('href')||'');
    if(!m)return;
    e.preventDefault();
-   window.openStudyBook();
+   window.openStudyBook(a.hasAttribute('data-toc'));
    if(m[1]){
      const p=clamp(+m[1]-8,1,limit),section=sections.get(a.dataset.section);
      field.value='';
@@ -187,7 +195,7 @@ if(window.SOURCE_INDEX_ONLY){
 }
 
 // 当前阅读位置只保存在本次运行，不写入学习记录。
-let resume=null;
+let resume=null,fromTab=false;
 const dlg=document.createElement('dialog');
 dlg.className='reader858';dlg.setAttribute('aria-label','曾洁、李会勇《数字逻辑设计学习指导与题解》');
 document.body.append(dlg);
@@ -380,7 +388,16 @@ dlg.addEventListener('study:leaving',()=>{
   outline:!index.hidden,wide:wide.matches,query:query.value,navY:nav.scrollTop}
 });
 window.dismissBook=()=>window.dismissStudyLayer();
-window.openStudyBook=()=>{
+// 顶栏进入的课本以目录为根。题解、学案里的书页仍按临时阅读层处理。
+window.backFromBookTab=()=>{
+ delete dlg.dataset.root;
+ if(!dlg.open||!fromTab||!window.studyLayerActive(dlg))return false;
+ if(index.hidden){outline(true);nav.focus({preventScroll:true});return true}
+ if(query.value){query.value='';listing(true);return true}
+ dlg.dataset.root='true';return true
+};
+window.openStudyBook=(direct=true)=>{
+ fromTab=direct;
  if(dlg.open){
   window.showStudyLayer(dlg);outline(true);nav.focus({preventScroll:true});return
  }
@@ -447,7 +464,8 @@ document.addEventListener('click',e=>{
  const m=/^assets\/book\.pdf(?:#page=(\d+))?$/.exec(a.getAttribute('href')||'');
  if(!m)return;
  e.preventDefault();e.stopImmediatePropagation();
- if(!m[1]){window.openStudyBook();return}
+ if(!m[1]){window.openStudyBook(a.hasAttribute('data-toc'));return}
+ fromTab=false;
  const n=clamp(+m[1]-8,first,limit);
  const section=sections.get(a.dataset.section);
  open(n,a.hasAttribute('data-toc'),section?.[3]===n?section:null)

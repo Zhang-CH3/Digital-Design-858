@@ -1,7 +1,8 @@
 Unicode true
 ManifestDPIAware true
 RequestExecutionLevel user
-SetCompressor /FINAL zlib
+SetCompressor /SOLID /FINAL lzma
+SetCompressorDictSize 64
 SetDatablockOptimize on
 CRCCheck force
 !include "MUI2.nsh"
@@ -11,7 +12,7 @@ CRCCheck force
 !define APP "数电宝典"
 !define OLDAPP "858 复试 · 数字电路"
 !define APPID "858.Circuits.Desktop"
-!define RELEASE "1.2.1"
+!define RELEASE "1.2.2"
 !define PROGRAM "858Circuits.exe"
 !define UNKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\858-Circuits"
 !define MUI_ICON "chip.ico"
@@ -82,6 +83,7 @@ Section "程序文件"
   SetOverwrite on
   File /r "stage\*.*"
   SetOutPath "$INSTDIR"
+  Delete "$INSTDIR\resources\app\site\assets\使用说明.txt"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
   !insertmacro RetireOldLinks
   CreateShortcut "$DESKTOP\${APP}.lnk" "$INSTDIR\${PROGRAM}" "" "$INSTDIR\${PROGRAM}" 0 SW_SHOWMAXIMIZED "" "${APP}"
@@ -114,4 +116,3 @@ Section "Uninstall"
   RMDir "$INSTDIR"
   System::Call 'shell32::SHChangeNotify(i 0x8000000, i 0, p 0, p 0)'
 SectionEnd
-

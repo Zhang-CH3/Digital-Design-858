@@ -110,19 +110,18 @@ function makeWindow(title,doc=false){
   w.once('ready-to-show',()=>{if(!w.isDestroyed()){w.maximize();w.show();notify()}});
   return w;
 }
-// 外开的 PDF/纯文本也用同样的窗口按钮。文档视图独立加载，不含窗口控制接口。
+// 原书 PDF 使用独立视图。使用说明在主窗口内阅读。
 function viewDoc(url){
   const f=asset(url);
-  if(f!=='assets/book.pdf'&&f!=='assets/使用说明.txt')return;
-  const isPDF=f.endsWith('.pdf'),hash=new URL(url).hash;
+  if(f!=='assets/book.pdf')return;
+  const hash=new URL(url).hash;
   const fragment=/^#page=\d{1,4}$/.test(hash)?hash:'#view=FitH';
-  const target=isPDF?pathToFileURL(path.join(site,f)).href+fragment:origin+encodeURI(f);
+  const target=pathToFileURL(path.join(site,f)).href+fragment;
   const old=[...viewers].find(w=>!w.isDestroyed()&&w.documentURL===target);
   if(old){if(old.isMinimized())old.restore();old.show();return}
-  const title=f==='assets/book.pdf'?'课本原书':f==='assets/使用说明.txt'?'使用说明':path.basename(f);
-  const w=makeWindow(title+'  |  '+name,true);
+  const w=makeWindow('课本原书  |  '+name,true);
   viewers.add(w);
-  const view=new WebContentsView({webPreferences:{...prefs,plugins:isPDF}});
+  const view=new WebContentsView({webPreferences:{...prefs,plugins:true}});
   w.contentView.addChildView(view);
   w.reader=view.webContents;w.documentURL=target;
   w.reader.setWindowOpenHandler(()=>({action:'deny'}));

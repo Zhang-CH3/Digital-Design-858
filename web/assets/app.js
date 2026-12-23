@@ -2,6 +2,7 @@
 'use strict';
 const $=(q,el=document)=>el.querySelector(q),$$=(q,el=document)=>Array.from(el.querySelectorAll(q)),main=$('#main'),modal=$('#modal');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const scroller=document.getElementById('page-scroll');
 const chinese='零一二三四五六七八九',chapter=n=>'第'+chinese[n]+'章';
 const chapters=LESSONS, bank=BANK,byid=new Map(bank.map(q=>[q.id,q])),pages=[0,1,16,44,65,107,130,197,206];
 const theme=['','#7653ea','#347ce6','#089e8a','#e57836','#d95286','#5c61de','#1796b8','#a259ce'];
@@ -21,17 +22,9 @@ const button=(action,t,cls='',title=t)=>`<button data-do="${esc(action)}" class=
 const more=(href,t)=>link(href,t+ic('next',16)),paper=(p,t='原书',section='')=>`<a class="more"${section?' data-section="'+esc(section)+'"':''} href="assets/book.pdf#page=${Number(p)+8}" target="_blank">${t} P${p} ${ic('go',15)}</a>`;
 // 课本题目按原页保留。仅当题目在同页对应节标题之后，才附节号。
 const questionSection={"e1-7":"1.1.4","e1-10":"1.2","e1-11":"1.2","x1-1":"1.3.1","x1-2":"1.3.1","x1-3":"1.3.1","x1-4":"1.3.1","x1-5":"1.3.1","e2-2":"2.1.3","e2-5":"2.1.4","e2-6":"2.1.4","e2-10":"2.1.6","e2-13":"2.1.7","e2-14":"2.1.7","e2-19":"2.2","e2-20":"2.2","x2-1":"2.3.1","x2-2":"2.3.1","x2-3":"2.3.1","x2-4":"2.3.1","x2-5":"2.3.1","e3-1":"3.1.1","e3-3":"3.1.6","e3-4":"3.1.8","e3-7":"3.1.9","e3-8":"3.2","e3-9":"3.2","e3-10":"3.2","x3-1":"3.3.1","x3-2":"3.3.1","x3-3":"3.3.1","x3-4":"3.3.1","x3-5":"3.3.1","x3-6":"3.3.1","x3-7":"3.3.1","x3-8":"3.3.1","x3-9":"3.3.1","x3-10":"3.3.1","e4-1":"4.1.2","e4-2":"4.1.3","e4-16":"4.1.5","e4-18":"4.2","e4-19":"4.2","e4-20":"4.2","x4-1":"4.3.1","x4-2":"4.3.1","x4-3":"4.3.1","x4-4":"4.3.1","x4-5":"4.3.1","x4-6":"4.3.1","x4-7":"4.3.1","x4-8":"4.3.1","e5-1":"5.1.2","e5-4":"5.1.3","e5-10":"5.2","e5-11":"5.2","x5-1":"5.3.1","x5-2":"5.3.1","x5-3":"5.3.1","x5-4":"5.3.1","x5-5":"5.3.1","e6-16":"6.2","x6-1":"6.3.1","x6-2":"6.3.1","x6-3":"6.3.1","x6-4":"6.3.1","x6-5":"6.3.1","e7-3":"7.2","x7-1":"7.3.1","x7-2":"7.3.1","x7-3":"7.3.1","x7-4":"7.3.1","e8-2":"8.1.3","e8-3":"8.2","x8-1":"8.3.1","x8-2":"8.3.1","x8-3":"8.3.1","x8-4":"8.3.1","x8-5":"8.3.1","x8-6":"8.3.1","x8-7":"8.3.1","x8-8":"8.3.1","x8-9":"8.3.1","x8-10":"8.3.1","x8-11":"8.3.1","r1-1":"参考试题一","r1-2":"参考试题一","r2-1":"参考试题二","r2-2":"参考试题二","r2-3":"参考试题二","r3-1":"参考试题三","r3-2":"参考试题三","r4-1":"参考试题四","r5-1":"参考试题五","r5-2":"参考试题五","r6-1":"参考试题六","r6-2":"参考试题六","r7-1":"参考试题七","r7-2":"参考试题七","r7-3":"参考试题七","r8-1":"参考试题八","r9-1":"参考试题九","r9-2":"参考试题九"};
-// 站内考点与印刷目录存在多对一关系。
-const topicSections=[[],
- ['1.1.1','1.1.2','1.1.3','1.1.4','1.1.5'],
- ['2.1.2','2.1.4','2.1.7','2.1.6','2.1.7','2.1.7'],
- ['3.1.1','3.1.4','3.1.6','3.1.8','3.1.8','3.1.10'],
- ['4.1.2','4.1.4','4.1.4','4.1.4','4.1.4','4.1.4','4.1.5'],
- ['5.1.2','5.1.3','5.1.3','5.1.4'],
- ['6.1.2','6.1.3','6.1.4','6.1.4','6.2','6.1.4','6.2','6.1.3'],
- ['7.1.1','7.1.2','7.2','7.1.4'],
- ['8.1.2','8.1.3','8.1.3','8.1.3']
-];
+// 旧版专题按内容归位。多个专题归入同一节时，保留学习记录并去重。
+const moved=[[],[1,2,3,4,5],[2,4,7,6,7,7],[1,4,6,8,8,10],[2,4,4,4,4,6,5],[2,3,3,4],[2,3,4,4,2,4,4,3],[1,2,2,4],[2,3,3,3]];
+const migrateTopic=id=>typeof id==='string'?id.replace(/^t([1-8])-(\d+)$/,(_,n,i)=>'t'+n+'-'+(moved[n][i-1]||i)):id;
 function sectionSource(code){
  const t=window.bookSection(code);
  return t?`<a class="more section-source" href="assets/book.pdf#page=${t.page+8}" data-section="${esc(t.number)}" title="${esc(t.name)}">${ic('book',15)}原书 ${esc(t.number)} · P${t.page} ${ic('go',14)}</a>`:''
@@ -59,19 +52,22 @@ function parseRecord(text,max){
  return JSON.parse(text.charCodeAt(0)===0xfeff?text.slice(1):text);
 }
 window.parseCircuitData=raw=>parseRecord(raw,BOARD_LIMIT);
-const init=()=>({star:[],done:[],review:[],recent:[],last:'',answers:{}});
+const init=()=>({syllabus:2,star:[],done:[],review:[],recent:[],last:'',answers:{}});
 let state=init(),loadWarning='',damagedStudy=false,temporaryBoards=false;
 const plain=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
 function studyData(d){
  if(!plain(d)||!plain(d.answers))fail();
  const data=init();
+ const mapId=d.syllabus===2?id=>id:migrateTopic;
  for(const field of ['star','done','recent','review']){
   const list=d[field];
-  if(!Array.isArray(list)||list.length>topics.length+bank.length||!list.every(id=>typeof id==='string'&&lookup(id)))fail();
-  data[field]=[...new Set(list)];
+  if(!Array.isArray(list)||list.length>topics.length+bank.length||!list.every(id=>typeof id==='string'&&lookup(mapId(id))))fail();
+  data[field]=[...new Set(list.map(mapId))];
  }
+ // 旧版多个知识点可能并入同一小节。有待复习标记时先保留待复习。
+ data.done=data.done.filter(id=>!data.review.includes(id));
  data.recent=data.recent.slice(0,80);
- if(d.last!=null&&d.last!==''){if(typeof d.last!=='string'||!lookup(d.last))fail();data.last=d.last}
+ if(d.last!=null&&d.last!==''){if(typeof d.last!=='string'||!lookup(mapId(d.last)))fail();data.last=mapId(d.last)}
  for(const id in d.answers){
   const answer=d.answers[id];
   if(!Object.hasOwn(d.answers,id)||!byid.get(id)?.choice||typeof answer!=='string'||!/^[A-D]$/.test(answer))fail();
@@ -140,7 +136,7 @@ async function importFile(e){
  const input=e.currentTarget,file=input.files?.[0];
  input.value='';
  if(!file||input.disabled)return;
- if(file.size>FILE_LIMIT){toast('记录文件超过 4 MiB。');return}
+ if(file.size>FILE_LIMIT){toast('记录文件超过 4 MB。');return}
  input.disabled=true;
  let d,next,encoded;
  try{
@@ -162,7 +158,7 @@ function save(){
 function toggle(arr,id,on=!arr.includes(id)){if(!on&&arr.includes(id))arr.splice(arr.indexOf(id),1);if(on&&!arr.includes(id))arr.unshift(id)}
 function remember(t){state.recent=[t.id,...state.recent.filter(z=>z!==t.id)].slice(0,80);if(t.route)state.last=t.id;save()}
 const star=(id)=>button('star:'+id,ic('bookmark',20,state.star.includes(id)),'icon star '+(state.star.includes(id)?'saved':''),state.star.includes(id)?'取消收藏':'收藏');
-const title=(t,d='',tools='')=>`<div class="heading row spread"><div><h1${t==='数字电路复习'?' class="home-title"':''}>${t}</h1>${d?'<p class="subtitle">'+d+'</p>':''}</div>${tools?'<div class="row actions">'+tools+'</div>':''}</div>`;
+const title=(t,d='',tools='')=>`<div class="heading row spread"><div><h1${t==='数字电路复习'?' class="home-title"':/^(第.章　|题目索引$|信号实验室$|使用说明$)/.test(t)?' class="section-title"':''}>${t}</h1>${d?'<p class="subtitle">'+d+'</p>':''}</div>${tools?'<div class="row actions">'+tools+'</div>':''}</div>`;
 const sect=(t,u='')=>`<div class="sectiontitle row spread"><h2>${t}</h2>${u}</div>`;
 const empty=t=>`<div class="empty">${ic('book',26)}<p>${t}</p></div>`;
 const crumb=(url,t,text)=>`<div class="crumb row">${link(url,t,'')}${ic('next',14)}${text}</div>`;
@@ -212,7 +208,7 @@ function cards(){
 }
 function mindmap(){
  const labels=[[],['进制转换','补码运算','BCD 与格雷码'],['逻辑运算','最小项','卡诺图化简'],['CMOS 电路','噪声容限','传输延迟'],['编码与译码','全加器','竞争与冒险'],['锁存器','触发器特性','类型转换'],['状态分析','同步计数器','移位寄存器'],['容量与寻址','ROM 查表','RAM 扩展'],['DAC 步长','ADC 量化','转换时间']];
- const which=[[],[1,4,5],[1,4,5],[2,4,6],[2,5,7],[1,3,4],[1,3,6],[1,2,4],[1,2,4]];
+ const which=[[],[1,4,5],[2,6,7],[4,8,10],[4,4,5],[2,3,4],[2,4,4],[1,2,4],[2,3,3]];
  return `<div class="map-tools"><button type="button" data-map-shift="-1" aria-label="导图向左滚动">${ic("prev",17)}</button>左右拖动查看完整导图<button type="button" data-map-shift="1" aria-label="导图向右滚动">${ic("next",17)}</button></div><div class="panel mapbox overflow" tabindex="0" aria-label="数字电路知识导图，可左右滚动"><div class="mindmap"><svg viewBox="0 0 1100 480" preserveAspectRatio="none">${chapters.map(({ch:n})=>{
  const r=n>4,y=(n-1)%4*116+66,x=r?1:-1;return `<path d="M550 240C${550+140*x} 240 ${550+70*x} ${y} ${550+183*x} ${y}" stroke="${theme[n]}"/>`}).join('')}</svg><div class="center"><img src="assets/chip.svg" width="84" alt=""><h2>数字电路</h2></div>${chapters.map(({ch:n,title})=>`<div class="branch row ${n<5?'left':''}" style="--tone:${theme[n]};top:${((n-1)%4*116+66)/4.8}%"><a class="root" href="#study/${n}"><small>${chapter(n)}</small>${title}</a>
  <div class="leaves">${labels[n].map((t,i)=>link('study/'+n+'/'+which[n][i],t,'')).join('')}</div></div>`).join('')}</div></div>`
@@ -244,9 +240,21 @@ function self(t){
  return `<section class="self"><h3>随堂自测</h3><div class="bodytext">${rich(t.test)}</div><details><summary>${ic('light',17)} 查看思路与答案 ${ic('down',16)}</summary><div class="bodytext">${rich(t.answer)}</div></details></section>`
 }
 const assessment=id=>`<div class="assess row" id="assess">${button('review:'+id,ic('reset',16)+(state.review.includes(id)?'已加入复习':'待复习'),state.review.includes(id)?'btn flagged':'btn','标记为待复习')}${button('done:'+id,ic('check',17)+(state.done.includes(id)?'已掌握':'标记掌握'),state.done.includes(id)?'btn checked':'btn primary','标记掌握')}</div>`;
+const subText=t=>[...(t.blocks||[]).flatMap(b=>[b.title,b.text]),...(t.moreFormulas||[]).flatMap(f=>[f.title,f.formula,f.formulaNote])].join(' ');
+const relatedFormulas=t=>(t.moreFormulas||[]).map(f=>'<h3>'+esc(f.title)+'</h3>'+eq(f)).join('');
+let sectionRoute='#study';
+window.studyOrigin=()=>sectionRoute;
+function readingBlocks(t){
+ const blocks=t.blocks||[], heads=blocks.map((b,i)=>b.title?`<button type="button" data-jump="${i}">${rich(b.title)}</button>`:'').filter(Boolean);
+ const visual=id=>StudyVisuals.render(id,font);
+ const jump=heads.length>2?`<div class="chapter-jumps" role="navigation" aria-label="本节内容">${heads.join('')}</div>`:'';
+ return jump+(t.legacy||[t.ch+'.'+t.i]).map(visual).join('')+blocks.map((b,i)=>
+  `<section class="learn-block" data-block="${i}" tabindex="-1">${b.title?`<h3>${rich(b.title)}</h3>`:''}${[b.text||[]].flat().map(p=>`<p class="bodytext">${rich(p)}</p>`).join('')}${b.figure?visual(b.figure):''}</section>`).join('')
+}
 function study(n=1,i=1){
  const c=chapters[n-1]||chapters[0],t=c.topics[i-1]||c.topics[0],idx=topics.indexOf(t);
- n=c.ch;remember(t);
+ n=c.ch;sectionRoute='#'+t.route;remember(t);
+ const references=(t.references||[]).map(id=>byid.get(id)).filter(Boolean);
  const exercises=(t.exercises||[]).map(e=>byid.get('x'+n+'-'+e)).filter(Boolean);
  const linked=t.examples.map(e=>byid.get('e'+n+'-'+e)).filter(Boolean),prev=topics[idx-1],next=topics[idx+1];
  main.innerHTML=title(chapter(n)+'　'+c.title,'',link('formula/'+n,'公式速查','btn','calc')+link('bank/e/'+n,'本章题目'+ic('arrow',17),'btn primary'))+
@@ -254,9 +262,9 @@ function study(n=1,i=1){
  <div class="row sidefoot">${paper(pages[n],'本章起始页')}${link('study/'+(n===8?1:n+1),n===8?'回第一章':'下一章'+ic('next',15))}</div></aside>
  <article class="panel article">
  <div class="row spread"><h2><span>${n}.${t.i}</span> ${esc(t.title)}</h2>${star(t.id)}</div>
- ${sectionSource(topicSections[n][t.i-1])}
+ ${sectionSource(n+'.1.'+t.i)}
  <div class="bodytext">${rich(t.lead)}</div>${eq(t)}
- ${StudyVisuals.render(n+'.'+t.i,font)}
+ ${readingBlocks(t)}
  <h3>解题步骤</h3><ol>${t.steps.map(v=>'<li class="bodytext">'+rich(v)+'</li>').join('')}</ol>
  <div class="trap">${ic('light',20)}<div><b>易错点</b>　${rich(t.trap)}</div></div>
  ${t.lab&&labs[t.lab]?`<a class="alertlab row" href="#lab/${t.lab}">${ic('wave',21)} 信号演示　·　${labs[t.lab].name}${ic('arrow',18)}</a>`:''}
@@ -264,17 +272,22 @@ function study(n=1,i=1){
  <div class="sectiontitle row spread"><h3>相关练习</h3>${more('bank/x/'+n,'本章习题')}</div>
  <div class="qlist smalllist">${linked.map(qrow).join('')||link('bank/e/'+n,'查看本章例题')}</div>
  ${exercises.length?`<details class="practice"><summary>${ic('edit',17)} 针对练习 · ${exercises.length} 道章末习题 ${ic('down',16)}</summary><div class="qlist smalllist">${exercises.map(qrow).join('')}</div></details>`:''}
+ ${references.length?`<details class="practice"><summary>${ic('book',17)} 参考试题 · ${references.length} 道 ${ic('down',16)}</summary><div class="qlist smalllist">${references.map(qrow).join('')}</div></details>`:''}
  <div class="row spread below">${assessment(t.id)}<div class="row">${prev?link(prev.route,ic('prev',16)+' 上一节','btn'):''}${next?link(next.route,'下一节 '+ic('next',16),'btn') : link('record','复习记录','btn')}</div></div>
  </article></div>`;
  StudyVisuals.mount(main,n+'.'+t.i,font);
+ for(const jump of $$('[data-jump]',main))jump.onclick=()=>{
+   const section=$('[data-block="'+jump.dataset.jump+'"]',main);
+   section?.focus({preventScroll:true});section?.scrollIntoView({block:'start',behavior:'instant'})
+ };
  $('#pick').onchange=e=>location.hash='study/'+e.target.value;
 }
 function formulas(n=0){
- main.innerHTML=title('公式速查','',link('study','章节学习','btn','book'))+`<div class="filters row">${picker(n)}${searchField('搜索知识点或符号，如 t_pLH')}</div><div id="formulas"></div>`;
+ main.innerHTML=title('公式速查','',link(sectionRoute.slice(1),'章节学习','btn','book'))+`<div class="filters row">${picker(n)}${searchField('搜索知识点或符号，如 t_pLH')}</div><div id="formulas"></div>`;
  function show(){
- const test=matcher($('.field input').value),ts=topics.filter(t=>(!n||t.ch===n)&&test(norm([t.title,t.formula,t.lead,t.formulaNote,t.trap].join(' '))));
+ const test=matcher($('.field input').value),ts=topics.filter(t=>(!n||t.ch===n)&&test(norm([t.ch+'.'+t.i,t.title,t.formula,t.lead,t.formulaNote,t.trap,subText(t)].join(' '))));
  if(!ts.length){$('#formulas').innerHTML=empty('没找到相关公式，请换个关键词。');return}
- paginate($('#formulas'),ts,12,t=>`<section class="panel"><div class="row spread">${link(t.route,'<b>'+t.ch+'.'+t.i+'　'+esc(t.title)+'</b>'+ic('next',16),'')}${star(t.id)}</div>${eq(t)}<p class="bodytext">${rich(t.trap)}</p></section>`,'formulas')
+ paginate($('#formulas'),ts,12,t=>`<section class="panel"><div class="row spread">${link(t.route,'<b>'+t.ch+'.'+t.i+'　'+esc(t.title)+'</b>'+ic('next',16),'')}${star(t.id)}</div>${eq(t)}${relatedFormulas(t)}<p class="bodytext">${rich(t.trap)}</p></section>`,'formulas')
  }
  $('#pick').onchange=e=>{n=+e.target.value;show()};$('.field input').oninput=show;show()
 }
@@ -298,11 +311,14 @@ function searchBank(test,v){
  }
  return rank.flat();
 }
-let returnBank='',filterText='',bankPage=0;
+let returnBank='',filterText='',bankPage=0,bankScroll=0;
 function library(kind='e',n=0){
  if(!Object.hasOwn(kindnames,kind))kind='e';if(n<0||n>(kind==='r'?9:8))n=0;
  const ref=kind==='r',route='bank/'+kind+'/'+n;
- if(returnBank!==route){filterText='';bankPage=0}returnBank=route;
+ if(returnBank!==route){
+   if(returnBank.split('/')[1]!==kind)filterText='';
+   bankPage=0;bankScroll=0
+ }returnBank=route;
  let items=bank.filter(q=>kind==='c'?q.choice:q.kind===kind);
  const bar=tabs(Object.entries(kindnames).filter(([k])=>k!=='c'||bank.some(q=>q.choice)).map(([k,t])=>['bank/'+k,t+' <span>'+bank.filter(q=>k==='c'?q.choice:q.kind===k).length+'</span>',k]),kind);
  main.innerHTML=title('题目索引',window.SOURCE_INDEX_ONLY?'按原书题号查找，配合纸质书练习。':'',link('record/review','待复习 · '+state.review.length,'btn','reset'))+bar+
@@ -327,9 +343,9 @@ function adapted(html){
 function showQ(id){
  const q=byid.get(id);if(!q)return library();
  remember(q);
- const prevSet=sessionQs.some(z=>z===q)&&returnBank,route=prevSet||'bank/'+q.kind+'/'+q.ch,all=prevSet?sessionQs:bank.filter(z=>z.kind===q.kind&&z.ch===q.ch);
+ const prevSet=bankContext&&sessionQs.some(z=>z===q)&&returnBank,route=prevSet||'bank/'+q.kind+'/'+q.ch,all=prevSet?sessionQs:bank.filter(z=>z.kind===q.kind&&z.ch===q.ch);
  const i=all.indexOf(q),prev=all[i-1],next=all[i+1];
- let relate=q.kind==='r'?[]:topics.filter(t=>q.ch===t.ch&&(q.kind==='e'?t.examples.includes(+q.num):t.exercises?.includes(Number(id.split('-')[1]))));
+ let relate=q.kind==='r'?topics.filter(t=>t.references?.includes(id)):topics.filter(t=>q.ch===t.ch&&(q.kind==='e'?t.examples.includes(+q.num):t.exercises?.includes(Number(id.split('-')[1]))));
  let lab=Object.keys(labs).find(k=>id==='e'+labs[k].ch+'-'+labs[k].q)||relate.find(t=>t.lab)?.lab;
  const label=kindnames[q.kind];
  main.innerHTML=crumb(route,prevSet?'返回题目列表':label,qname(q))+`<div class="qgrid"><article class="panel question">
@@ -502,18 +518,18 @@ function usage(topic){
  const pages=[
   ['start','play','快速上手','拨哪个开关，灯才会亮？','1 表示开，0 表示关。两个开关都打开时灯才亮。只能拨一次，你选 A 还是 B？',[
     ['让灯亮起来','点一下开关就能切换 0 和 1。想重新试一次，点右上角的「重置」。'],
-    ['试试关掉任意一个开关','灯亮时，关掉 A 或 B，看看灯会怎样变化。中间标着 & 的符号叫与门。','study/2/1','基本逻辑运算'],
+    ['试试关掉任意一个开关','灯亮时，关掉 A 或 B，看看灯会怎样变化。中间标着 & 的符号叫与门。','study/2/2','逻辑代数中的运算'],
     ['记下今天学会的内容','打开「基本逻辑运算」，在页面下方点「标记掌握」。还想再练一遍，可以点「待复习」。','record/review','查看待复习']
   ],'与门的两个输入都是 1 时，输出才是 1。'],
   ['study','book','章节与练习','按章节学习，按题号查找','',[
-    ['从知识点进入练习','从「章节学习」选知识点，做完随堂自测后可展开「针对练习」。','study','章节学习'],
+    ['从知识点进入练习','章节学习的 2.3 对应原书 2.1.3。每节下方可查看相关例题、针对练习和参考试题。','study','章节学习'],
     ['用题号或元件名称搜索','按 / 或 Ctrl+K，输入「例 4-14」「74X163」或「同步清零」。','bank','题目索引'],
     ['按书中页码练习','点「原书」查页码。部分题目可以直接搭建，试着用自己的接线验证答案。','q/e4-14','查看练习'],
     ['集中复习公式','可按章节筛选，也能直接搜 t_pLH 等符号。','formula','公式速查']
   ],'课本速查支持输入印刷页码或节号（如 4.1.4）。右侧数字是该节在原书的起始页。'],
   ['lab','wave','信号实验室','控制演示与播放速度','',[
     ['逐步观察进位','设定位数、两个加数和最低位进位，点「代入」，再用「单步」观察进位方向。','lab/adder','试算加法'],
-    ['调整播放节奏','默认每秒 1.5 步，滑杆和数字框可调到 1～10。各演示共用这个速度。','lab/counter','试用调速'],
+    ['调整播放节奏','默认每秒 1.5 步，滑杆和数字框可调到 1～10。各演示共用本次速度，重启后恢复默认。','lab/counter','试用调速'],
     ['修改输入与应用','点引脚电平切换输入。在「常见应用」里比较不同接法。','lab/chip/74X148~0','试用 74X148'],
     ['带到自由搭建','「带到自由搭建」把当前电路存入「我的画布」中的实验副本，替换上一次副本。','lab/classic','经典示例']
   ],'实验副本保留接线、当前输入和初态，时钟从 0 CLK 开始。'],
@@ -540,11 +556,13 @@ function usage(topic){
   ['judge','check','自动判题','用输入输出验证电路功能','',[
     ['选择题目','「课本选题」打开题目画布。已有接线时，用「选题判分」指定题目。','build','选择画布'],
     ['核对端口','在「判题端口」确认信号和位序。每个独立输入单独接一个开关或空闲输入脚，多个输出可共用信号源。'],
+    ['按位读数','采样编号表示记录顺序。例中 Y₁ 和 Y₀ 共用同一节点，但读数保留六位。输入 000 时输出 000011，输入 110 时输出 100111。','build/x4-20','验证平方加三'],
     ['查看判题范围','组合题比对真值表或布尔函数。时序题从设定初态开始，逐个核对时钟沿前后的输出。','build/e4-2','试做表决器'],
     ['复现第一次出错','结果会列出期望值和实测值。点「在画布复现」或「回放到出错处」查看出错的输入或时钟沿。','build/e6-4','试做计数器']
   ],'判题按电路功能比较。门数、器件型号和物理延迟按题目要求另行核对。'],
   ['fix','light','常见问题','排查电路和显示问题','',[
     ['输出一直显示问号','点「检查电路」定位悬空输入或未接线的指示灯。SR 触发器若同时采到两个 1，改成 10 或 01，再给一个有效沿。'],
+    ['安卓如何返回','先关闭浮层，再返回栏目上一级。在栏目首页，从第一次按下返回起，2.6 秒内再按一次退出。'],
     ['打脉冲后状态不变','检查 CLK 是否接对、触发沿是否正确，以及清零、置数和使能端的实际电平。环形计数器若从全零开始，需要先将一级初态设为 1。','build/ring','查看环形计数器'],
     ['画布上找不到完整电路','点画布右上角的「适应画布」，再用加号放大局部。触屏上点「平移」可从元件上滑过，点「结束平移」恢复接线。题目画布还可打开「接线表」，点击某个输入项定位导线。'],
     ['无法接入反馈线','检查连线方向。计数器和移位寄存器的反馈路径要经过存储元件。','build/custom','查看移位反馈']
@@ -559,7 +577,7 @@ function usage(topic){
  const [id,,,heading,intro,steps,tip]=pages.find(p=>p[0]===topic)||pages[0];
  const menu=pages.map(([key,symbol,name])=>`<a href="#help/${key}" ${key===id?'aria-current="page"':''}>${ic(symbol,17)}${name}</a>`).join('');
  const body=steps.map(([name,text,url,action])=>`<li><div><h3>${name}</h3><p>${text}</p></div>${url?more(url,action):''}</li>`).join('');
- main.innerHTML=title('使用说明','',`<a class="btn" href="assets/使用说明.txt" target="_blank" rel="noopener">${ic('paper',17)}纯文字版${ic('go',14)}</a>`)+
+ main.innerHTML=title('使用说明','')+
   `<div class="studygrid guide"><aside class="panel guide-index" aria-label="说明目录">${menu}</aside>
    <article class="panel article"><h2>${heading}</h2>${intro?' <p class="guide-intro">'+intro+'</p>':''}
    ${id==='start'?'<section class="easy-gate" aria-label="与门开关练习"></section>':''}
@@ -601,7 +619,7 @@ function search(){
   res.replaceChildren();res.scrollTop=0;
   if(!v){res.innerHTML='<h4>试着搜索</h4><div class="row hints">'+['全加器','例 4-14','卡诺图','触发器','74×163','扭环计数器','RAM'].map(t=>button('suggest:'+t,t,'btn')).join('')+'</div>';return}
   const test=matcher(v);
-  const ts=topics.filter(t=>test(norm([t.title,t.lead,t.formula,t.formulaNote,t.trap,t.steps,chapters[t.ch-1].title,t.ch+'.'+t.i].join(' ')))).sort((a,b)=>Number(test(norm(b.title)))-Number(test(norm(a.title))));
+  const ts=topics.filter(t=>test(norm([t.title,t.lead,t.formula,t.formulaNote,t.trap,t.steps,subText(t),chapters[t.ch-1].title,t.ch+'.'+t.i].join(' ')))).sort((a,b)=>Number(test(norm(b.title)))-Number(test(norm(a.title))));
   const qs=searchBank(test,v),ls=Object.entries(labs).filter(([k,l])=>test(norm(l.name+' '+l.desc)));
   function group(name,items,size,row){
    if(!items.length)return;
@@ -686,7 +704,7 @@ const tabsInUse=new Map();
 const group=code=>({q:'bank',formula:'study',build:'lab'})[code]||code;
 const knownTabs=new Set(['home','study','bank','lab','help','record']);
 const routeOf=hash=>hash.slice(1).split('/',1)[0]||'home';
-let currentGroup='';
+let currentGroup='',bankContext=false;
 history.scrollRestoration='manual';
 function resetTabs(){
  for(const page of tabsInUse.values())page.cleanup();
@@ -701,7 +719,7 @@ function stash(hash){
  for(const el of main.querySelectorAll('*')){
   if(el.scrollTop||el.scrollLeft)scrolled.push([el,el.scrollTop,el.scrollLeft])
  }
- const saved={hash:hash||'#home',y:scrollY,x:scrollX,cleanup,scrolled,title:document.title,
+ const saved={hash:hash||'#home',y:scroller.scrollTop,x:scroller.scrollLeft,cleanup,scrolled,title:document.title,
               nodes:document.createDocumentFragment(),data:currentGroup==='record'?JSON.stringify(state):''};
  while(main.firstChild)saved.nodes.append(main.firstChild);
  tabsInUse.set(currentGroup,saved)
@@ -712,7 +730,7 @@ function restoreTab(page){
  document.title=page.title;
  if(currentGroup==='home')$('#views')?.dispatchEvent(new Event('study:progress'));
  for(const [el,y,x] of page.scrolled){el.scrollTop=y;el.scrollLeft=x}
- window.scrollTo(page.x,page.y)
+ scroller.scrollTo(page.x,page.y)
 }
 // 仅顶栏使用上次位置。正文中的题目、章节、面包屑及搜索结果始终按原链接打开。
 window.openSavedTab=(event,a,wasReading)=>{
@@ -729,6 +747,8 @@ function render(event){
  const nextGroup=group(routeOf(nextHash));
  const previous=event?.oldURL?new URL(event.oldURL).hash:'';
  if(modal.open)modal.close();
+ if(key==='bank'&&nextHash.startsWith('#q/')){bankContext=true;bankScroll=scroller.scrollTop}
+ else if(nextHash.startsWith('#q/')&&key!=='q'&&tabsInUse.get('bank')?.hash!==nextHash)bankContext=false;
  if(event&&knownTabs.has(currentGroup)&&nextGroup!==currentGroup)stash(previous);
  else{cleanup();main.replaceChildren()}
  cleanup=()=>{};
@@ -736,7 +756,7 @@ function render(event){
  [key,...params]=nextHash.length>512?['home']:nextHash.slice(1).split('/',3);if(!key)key='home';
  const [a,b]=params;head();
  const saved=tabsInUse.get(nextGroup);
- let restoreY=0;
+ let restoreY=key==='bank'&&previous.startsWith('#q/')&&bankContext&&returnBank===nextHash.slice(1)?bankScroll:0;
  if(saved){
   tabsInUse.delete(nextGroup);
   if(saved.hash===nextHash){
@@ -759,7 +779,9 @@ function render(event){
  }
  document.title=($('#main h1')?.textContent||'数字电路')+' · 数电宝典';
  for(const sel of ['.tabs .on','.sidelist .on']){let el=$(sel,main);if(el){const parent=el.parentNode;if(parent.scrollWidth>parent.clientWidth)parent.scrollLeft=el.getBoundingClientRect().left-parent.getBoundingClientRect().left-(parent.clientWidth-el.offsetWidth)/2}}
- window.scrollTo(0,restoreY)
+ scroller.scrollTo(0,restoreY);
+ const active=$('.sidelist .on'),aside=$('.syllabus');
+ if(active&&aside&&aside.scrollHeight>aside.clientHeight)aside.scrollTop=active.getBoundingClientRect().top-aside.getBoundingClientRect().top-aside.clientHeight/2
 }
 window.addEventListener('hashchange',render);render();if(loadWarning)toast(loadWarning)
 })()

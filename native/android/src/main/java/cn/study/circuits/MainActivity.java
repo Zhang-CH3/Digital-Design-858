@@ -3,6 +3,7 @@ package cn.study.circuits;
 import android.annotation.SuppressLint;
 import android.app.AlertDialog;
 import android.content.Intent;
+import android.content.res.AssetManager;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.*;
@@ -132,6 +133,16 @@ public final class MainActivity extends Shell {
     private static WebResourceResponse missing() {
         return new WebResourceResponse("text/plain","utf-8",404,"Unavailable",Collections.emptyMap(),new ByteArrayInputStream(new byte[0]));
     }
+    private BookPages bookPages;
+    private synchronized BookPages bookPages() throws IOException {
+        if(bookPages==null) bookPages=new BookPages(getAssets().open(BookPages.INDEX));
+        return bookPages;
+    }
+    private InputStream openAsset(String path) throws IOException {
+        if(path.startsWith(BookPages.PREFIX))
+            return bookPages().open(path, BOOK, name->getAssets().open(name, AssetManager.ACCESS_RANDOM));
+        return getAssets().open(path);
+    }
     private final class LocalClient extends WebViewClient {
         @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
             Uri uri=r.getUrl();
@@ -142,14 +153,14 @@ public final class MainActivity extends Shell {
             try {
                 String mime=type(p);
                 String enc=mime.startsWith("text/") || mime.equals("application/javascript") ? "UTF-8": null;
-                return new WebResourceResponse(mime,enc,getAssets().open(p.substring(1)));
+                return new WebResourceResponse(mime,enc,openAsset(p.substring(1)));
             } catch(IOException e) { return missing(); }
         }
         @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
             Uri u=req.getUrl();
             if(!req.isForMainFrame() || !local(u))return true;
             String p=u.getPath();
-            if("/mainpage.html".equals(p) || "/assets/使用说明.txt".equals(p)) return false;
+            if("/mainpage.html".equals(p)) return false;
             if(("/"+BOOK).equals(p)){
                 // 站内阅读器优先处理。直接打开 PDF 时保留原页锚点。
                 Intent doc=new Intent(MainActivity.this,PaperActivity.class).putExtra("asset",BOOK);
@@ -181,7 +192,7 @@ public final class MainActivity extends Shell {
             byte[] bytes=text.getBytes(StandardCharsets.UTF_8);
             runOnUiThread(()->{
                 if(dead || web==null || web.getUrl()==null || !web.getUrl().startsWith(HOME) || exportData!=null)return;
-                if(bytes.length>MAX){toast("记录超过 4 MiB，请精简画布后再导出");return;}
+                if(bytes.length>MAX){toast("记录超过 4 MB，请精简画布后再导出");return;}
                 exportData=bytes;
                 Intent doc=new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
                     .setType("application/json").putExtra(Intent.EXTRA_TITLE,"数字电路复习记录.json")
@@ -215,20 +226,21 @@ public final class MainActivity extends Shell {
         }
     }
     @Override public void onBackPressed(){
-        if(web==null){finish();return;}
-        web.evaluateJavascript("(function(){if(window.dismissBook && window.dismissBook())return true;"+
-            "const d=[...document.querySelectorAll('dialog[open]')].pop();if(!d)return false;"+
-            "if(d.dispatchEvent(new Event('cancel',{cancelable:true})))d.close();return true})()",v->{
-                if(dead || web==null || "true".equals(v))return;
-                if(web.canGoBack())web.goBack(); else moveTaskToBack(true);
-            });
+        final WebView target = web;
+        if (target == null) { finish(); return; }
+        final long pressed = SystemClock.elapsedRealtime();
+        target.evaluateJavascript("typeof window.studyBack === 'function' ? window.studyBack("+pressed+") : 'unavailable'", result -> {
+            if (dead || isFinishing() || target != web) return;
+            if ("\"exit\"".equals(result)) finishAndRemoveTask();
+            else if ("\"unavailable\"".equals(result) && target.getProgress()==100) finish();
+        });
     }
     @Override protected void onSaveInstanceState(Bundle out){
         super.onSaveInstanceState(out);
         if(web!=null)out.putString("url",web.getUrl());
     }
     @Override protected void onPause(){
-        if(web!=null){web.onPause();web.pauseTimers();}
+        if(web!=null){web.evaluateJavascript("window.cancelStudyExit && window.cancelStudyExit()",null);web.onPause();web.pauseTimers();}
         super.onPause();
     }
     @Override protected void onResume(){

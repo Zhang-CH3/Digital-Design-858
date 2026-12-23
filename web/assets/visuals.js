@@ -15,17 +15,17 @@
  function render(key,math){
   const v=figures.get(key);if(!v)return '';
   const compose=text=>text.replace(/\$([^$]+)\$/g,(_,f)=>math(f));
-  return `<figure class="study-example" data-example="${key}" aria-labelledby="figure-title">
-    <figcaption id="figure-title">${compose(v.title)}</figcaption>
+  return `<figure class="study-example" data-example="${key}" aria-labelledby="figure-title-${key}">
+    <figcaption id="figure-title-${key}">${compose(v.title)}</figcaption>
     <div class="sv-body">${compose(v.body)}</div>
     ${v.caption?'<div class="sv-result">'+compose(v.caption)+'</div>':''}
   </figure>`
  }
- function mount(root,key,math){
-  const el=root.querySelector('.study-example');
-  if(!el)return;
-  figures.get(key)?.init?.(el,math);
-  for(const table of el.querySelectorAll('table'))table.setAttribute('aria-labelledby','figure-title')
+ function mount(root,_,math){
+  for(const el of root.querySelectorAll('.study-example[data-example]')){
+    figures.get(el.dataset.example)?.init?.(el,math);
+    for(const table of el.querySelectorAll('table'))table.setAttribute('aria-labelledby',el.getAttribute('aria-labelledby'))
+  }
  }
  window.StudyVisuals=Object.freeze({add,table,svg,render,mount})
 })();

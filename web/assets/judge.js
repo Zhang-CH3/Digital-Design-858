@@ -322,7 +322,7 @@
    $('[data-judge=ref]').title='替换当前画布，可用 Ctrl+Z 撤销';
    const area=document.createElement('div');area.className='jg';
    area.innerHTML=`<div class="jg-line"><b>${mode}</b><span class="jg-summary"></span><button type="button" data-judge="info" aria-expanded="false">判题范围 ${ic('down',13)}</button><button type="button" data-judge="pins" aria-expanded="false">接线表 ${ic('down',13)}</button></div>
-    <div class="jg-pins" hidden></div>
+    <div class="jg-values" hidden></div><div class="jg-pins" hidden></div>
     <div class="jg-info" hidden><strong>${esc(r.note)}</strong>
      <div>${r.clk?'每段从低电平开始。CLK 只计完整周期，分别检查换数、上升沿和下降沿后的输出。':r.inputs.length>12?'用约简有序二叉决策图比较全部组合，超出资源上限则改用抽样。':'逐组检查稳态输出。'+(r.care?'跳过本题的无关输入。':'')} 按实际电平判题，不检查器件型号、门数和延迟。</div></div>
     <div class="jg-out" role="status" hidden></div>
@@ -345,6 +345,17 @@
    }
    const wireBox=$('.jg-pins');
    let partId=0;
+   // 端口有位序且允许扇出，不能用去重的节点集合拼题目输出。
+   const levels=$('.jg-values');
+   function display(read,sample){
+     const vector=ks=>ks.map(k=>k?(read(k)??'?'):'?').join('');
+     const input=vector(b.inputs),output=vector(b.outputs);
+     const text=(input?'输入 '+input+'  →  ':'')+'输出 '+output;
+     const live=sample==null?text:'回看采样 '+sample+'　'+text;
+     levels.hidden=!b.outputs.some(Boolean);
+     if(levels.textContent!==live)levels.textContent=live;
+     return text
+   }
    function connections(){
      const g=graph(),parts=g.nodes.filter(n=>Sim.spec(n.t).inputs.length);
      if(!parts.length){wireBox.textContent='暂无带输入脚的元件。';return}
@@ -363,7 +374,7 @@
       return `<button type="button" data-wire="${l?g.links.indexOf(l):-1}" title="${l?'定位导线':'定位元件'}"><b>${esc(pin)}</b><i>←</i>${esc(source+(role&&r.inputs[drive].name!==source?role:''))}</button>`
      });
      const desc=d.initial?' · 初态 '+(n.t==='74X194'?(n.init??0).toString(2).padStart(4,'0').split('').reverse().join(''):(n.init??0).toString(2).padStart(d.edge?1:4,'0'))+' · '+(n.edge==='fall'?'下降沿':'上升沿'):'';
-     wireBox.innerHTML=`<div class="jg-bar"><strong>当前接线</strong><select aria-label="查看元件接线">${choices}</select>${button('find','定位元件')}${button('nextPart','下一个')}<span>${esc(d.title+desc)}</span>${button('pins','收起')}</div><div class="jg-routes">${rows.join('')}</div><small>左列为输入脚，右列为信号源。判题时指定输入端改用测试值。</small>`
+     wireBox.innerHTML=`<div class="jg-bar"><strong>当前接线</strong><select aria-label="查看元件接线">${choices}</select>${button('find','定位元件')}${button('nextPart','下一个')}<span>${esc(d.title+desc)}</span>${button('pins','收起')}</div><div class="jg-routes">${rows.join('')}</div><small>输入脚 ← 信号源${b.outputs.some(Boolean)?'　｜　'+r.outputs.map((p,i)=>'<span class="jg-wire-out">'+esc(p.name+' ← '+(b.outputs[i]?label(b.outputs[i]):'未指定'))+'</span>').join(' '):''}</small>`
    }
    wireBox.onchange=e=>{partId=Number(e.target.value);connections()};
    function invalidate(){
@@ -478,7 +489,7 @@
      const p=ports[active],next={inputs:b.inputs.slice(),outputs:b.outputs.slice()};
      next[p.role][p.i]=ev.target.value;bridge.assign(next)
    };
-   return {refresh,invalidate,pins(){if(!wireBox.hidden)connections()},alias:k=>alias.get(k),destroy(){invalidate();root.removeEventListener('click',listener);panel.onchange=null}}
+   return {refresh,invalidate,display,ports:()=>({binding:b,outputs:r.outputs}),pins(){if(!wireBox.hidden)connections()},alias:k=>alias.get(k),destroy(){invalidate();root.removeEventListener('click',listener);panel.onchange=null}}
  }
  Grader.mount=mount
 })();

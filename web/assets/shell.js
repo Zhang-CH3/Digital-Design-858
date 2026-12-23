@@ -36,7 +36,7 @@ function refresh(){
  // 手册是搭建台的子节点，不能直接禁用整个 main。
  for(let node=active;node&&node!==document.body;node=node.parentElement){
   for(const el of node.parentElement.children){
-   if(el===node||el===header||el===shade||el.hasAttribute('inert')||el.matches('#toast,script,link'))continue;
+   if(el===node||el===header||el===shade||el.hasAttribute('inert')||el.matches('#toast,#exit-reminder,script,link'))continue;
    el.setAttribute('inert','');blocked.add(el)
   }
  }
@@ -71,6 +71,7 @@ function cancel(){
  return true
 }
 window.showStudyLayer=box=>{
+ document.dispatchEvent(new Event('study:layer'));
  if(box.open){clear(box);return}
  prune(false);
  const origin=document.activeElement;
