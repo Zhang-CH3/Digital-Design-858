@@ -14,11 +14,9 @@
 
 ![数电宝典完整版首页，四位串行进位加法器演示 1100 + 1001 + 1 = 10110](docs/img/home-full.png)
 
-文件大小按 1 MB＝1,048,576 B、1 KB＝1,024 B 计算。
-
 在 [Releases](https://github.com/Zhang-CH3/Digital-Design-858/releases) 页面下载时，展开 **Assets**，按设备选 `Setup.exe`、`Android.apk` 或 `Web.zip`。GitHub 自动生成的 `Source code` 和仓库的 `Code → Download ZIP` 均为精简源码，不含教材原页和完整题解。
 
-[下载 SHA-256 校验值](https://github.com/Zhang-CH3/Digital-Design-858/releases/download/v1.2.2/SHA256.txt) · [查看最新版](https://github.com/Zhang-CH3/Digital-Design-858/releases/latest)
+[查看最新版](https://github.com/Zhang-CH3/Digital-Design-858/releases/latest)
 
 ## 按课本复习
 
