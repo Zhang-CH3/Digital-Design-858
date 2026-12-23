@@ -8,7 +8,7 @@
 
 | 平台 | 完整版 v1.2.2 | 安装或打开 |
 | --- | --- | --- |
-| Windows 10 / 11（x64） | [下载 EXE · 212.2 MB](https://github.com/Zhang-CH3/Digital-Design-858/releases/download/v1.2.2/ShuDianBaoDian-v1.2.2-Windows-x64-Setup.exe) | 双击安装包，从桌面或开始菜单打开「数电宝典」 |
+| Windows 10 / 11（x64） | [下载 EXE · 212.3 MB](https://github.com/Zhang-CH3/Digital-Design-858/releases/download/v1.2.2/ShuDianBaoDian-v1.2.2-Windows-x64-Setup.exe) | 双击安装包，从桌面或开始菜单打开「数电宝典」 |
 | 安卓 8.0 及以上 | [下载 APK · 123.5 MB](https://github.com/Zhang-CH3/Digital-Design-858/releases/download/v1.2.2/ShuDianBaoDian-v1.2.2-Android.apk) | 用系统浏览器下载，打开 APK 安装 |
 | 电脑免安装 | [下载离线网页版 · 160.8 MB](https://github.com/Zhang-CH3/Digital-Design-858/releases/download/v1.2.2/ShuDianBaoDian-v1.2.2-Web.zip) | 完整解压，用 Edge 或 Chrome 打开 `数字电路复习/mainpage.html` |
 
